@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Stuhlgang V8</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./pill-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./pill-192.png">
+<meta name="theme-color" content="#f5f5f7">
+<meta name="apple-mobile-web-app-title" content="Stuhlgang">
+
+<style>
+  :root{
+    --bg:#f5f5f7;
+    --card:#ffffff;
+    --text:#111111;
+    --muted:#8e8e93;
+    --line:#d1d1d6;
+    --normal:#ff9500;
+    --hart:#ff3b30;
+    --durchfall:#ffd60a;
+    --med:#af52de;
+    --today:#ff3b30;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+  }
+  .app{
+    max-width:760px;
+    margin:0 auto;
+    min-height:100vh;
+    padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 24px);
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+  }
+  .navbtn,.todaybtn{
+    border:0;
+    background:white;
+    border-radius:18px;
+    min-width:54px;
+    height:48px;
+    font-size:25px;
+    font-weight:700;
+    box-shadow:0 1px 3px rgba(0,0,0,.07);
+  }
+  .todaybtn{
+    padding:0 16px;
+    width:auto;
+    font-size:16px;
+  }
+  h1{
+    margin:8px 0 16px;
+    font-size:38px;
+    line-height:1.05;
+    letter-spacing:-.6px;
+  }
+  .weekdays,.grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+  }
+  .weekdays div{
+    text-align:center;
+    color:var(--muted);
+    font-weight:700;
+    padding:8px 0 10px;
+    font-size:14px;
+  }
+  .calendar{
+    background:var(--card);
+    border-radius:24px;
+    overflow:hidden;
+    box-shadow:0 2px 10px rgba(0,0,0,.06);
+  }
+  .day{
+    min-height:66px;
+    border-top:1px solid var(--line);
+    border-right:1px solid var(--line);
+    padding:7px 5px;
+    position:relative;
+    cursor:pointer;
+    overflow:hidden;
+  }
+  .day:nth-child(7n){border-right:0}
+  .day.empty{
+    background:#fafafa;
+    cursor:default;
+  }
+  .num{
+    width:31px;
+    height:31px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:19px;
+    font-weight:650;
+    margin-bottom:5px;
+  }
+  .day.today .num{
+    background:var(--today);
+    color:white;
+  }
+  .day.selected{
+    outline:3px solid #111;
+    outline-offset:-3px;
+  }
+  .entries{
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    font-size:11px;
+    line-height:1.15;
+  }
+  .entry{
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    font-weight:650;
+  }
+  .dot{
+    display:inline-block;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    margin-right:3px;
+    vertical-align:1px;
+  }
+  .pillIcon{
+    display:inline-block;
+    margin-right:3px;
+    font-size:12px;
+    line-height:1;
+    vertical-align:-1px;
+  }
+  .normal{background:var(--normal)}
+  .hart{background:var(--hart)}
+  .durchfall{background:var(--durchfall)}
+  .med{background:var(--med)}
+  .panel{
+    margin-top:14px;
+    background:white;
+    border-radius:24px;
+    padding:16px;
+    box-shadow:0 2px 10px rgba(0,0,0,.06);
+  }
+  .selectedDate{
+    font-size:20px;
+    font-weight:800;
+    margin-bottom:12px;
+  }
+  .buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+  }
+  .action{
+    border:0;
+    border-radius:18px;
+    padding:14px 6px;
+    font-size:14px;
+    font-weight:800;
+    color:white;
+  }
+  .action.normalBtn{background:var(--normal)}
+  .action.hartBtn{background:var(--hart)}
+  .action.durchfallBtn{background:var(--durchfall)}
+  .action.medBtn{background:var(--med)}
+  .hint{
+    margin:12px 2px 0;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.35;
+  }
+  .daylist{
+    margin-top:12px;
+    border-top:1px solid var(--line);
+    padding-top:10px;
+  }
+  .dayitem{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:9px 0;
+    border-bottom:1px solid #eee;
+    font-size:15px;
+  }
+  .changeTime,.delete{
+    border:0;
+    background:#f2f2f7;
+    border-radius:12px;
+    padding:7px 10px;
+    font-weight:700;
+  }
+  .emptymsg{
+    color:var(--muted);
+    padding:6px 0 2px;
+  }
+
+  .changeTime,.delete,.action,.navbtn,.todaybtn{
+    transition:transform .12s ease, opacity .12s ease;
+  }
+  .changeTime:active,.delete:active,.action:active,.navbtn:active,.todaybtn:active{
+    transform:scale(.95);
+    opacity:.75;
+  }
+
+  .timeOverlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.30);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .22s ease, visibility .22s ease;
+    z-index:1000;
+    padding:0 10px env(safe-area-inset-bottom);
+  }
+  .timeOverlay.open{
+    opacity:1;
+    visibility:visible;
+  }
+  .timeSheet{
+    width:min(720px,100%);
+    background:#fff;
+    border-radius:26px 26px 20px 20px;
+    padding:18px 18px 20px;
+    transform:translateY(110%);
+    transition:transform .28s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 -10px 35px rgba(0,0,0,.18);
+  }
+  .timeOverlay.open .timeSheet{
+    transform:translateY(0);
+  }
+  .timeSheetTitle{
+    text-align:center;
+    font-size:20px;
+    font-weight:800;
+    margin:0 0 14px;
+  }
+  .timeInput{
+    display:block;
+    width:100%;
+    font:inherit;
+    font-size:34px;
+    font-weight:800;
+    text-align:center;
+    border:0;
+    background:#f2f2f7;
+    border-radius:18px;
+    padding:15px 14px;
+    margin-bottom:14px;
+  }
+  .timeSheetButtons{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .timeSheetBtn{
+    border:0;
+    border-radius:16px;
+    padding:14px 10px;
+    font-size:17px;
+    font-weight:800;
+  }
+  .timeCancel{background:#f2f2f7;color:#111}
+  .timeSave{background:#0a84ff;color:white}
+
+  @media (max-width:460px){
+    .app{padding-left:8px;padding-right:8px}
+    h1{font-size:34px;margin-left:4px}
+    .day{min-height:62px;padding:5px 3px}
+    .entries{font-size:9.5px}
+    .num{font-size:17px;width:28px;height:28px}
+  }
+
+  .action.durchfallBtn{color:#111;}
+  .action{
+    min-height:74px;
+    line-height:1.15;
+  }
+  @media (max-width:460px){
+    .buttons{
+      gap:6px;
+    }
+    .action{
+      padding:12px 4px;
+      font-size:12.5px;
+      min-height:70px;
+    }
+  }
+
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <button class="navbtn" id="prev" aria-label="Vorheriger Monat">‹</button>
+    <button class="todaybtn" id="todayBtn">Heute</button>
+    <button class="navbtn" id="next" aria-label="Nächster Monat">›</button>
+  </div>
+
+  <h1 id="monthTitle"></h1>
+
+  <div class="calendar">
+    <div class="weekdays">
+      <div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="panel">
+    <div class="selectedDate" id="selectedDate"></div>
+    <div class="buttons">
+      <button class="action normalBtn" data-type="normal">🟠 Normal</button>
+      <button class="action hartBtn" data-type="hart">🔴 Hart / verstopft</button>
+      <button class="action durchfallBtn" data-type="durchfall">🟡 Durchfall</button>
+      <button class="action medBtn" data-type="med">💊 Medizin</button>
+    </div>
+    <div class="hint">
+      Ein Tippen speichert automatisch Datum und aktuelle Uhrzeit. Kein Stuhlgang-Eintrag an einem Tag bedeutet automatisch: kein Stuhlgang.
+    </div>
+    <div class="daylist" id="dayList"></div>
+  </div>
+</div>
+
+
+<div class="timeOverlay" id="timeOverlay" aria-hidden="true">
+  <div class="timeSheet" role="dialog" aria-modal="true" aria-labelledby="timeSheetTitle">
+    <div class="timeSheetTitle" id="timeSheetTitle">Zeitpunkt ändern</div>
+    <input class="timeInput" id="timeInput" type="time" step="60">
+    <div class="timeSheetButtons">
+      <button class="timeSheetBtn timeCancel" id="timeCancel">Abbrechen</button>
+      <button class="timeSheetBtn timeSave" id="timeSave">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "stuhlgang_v1_entries";
+const MIGRATION_KEY = "stuhlgang_v7_supabase_migrated";
+const SUPABASE_URL = "https://ygqwjigcgqgvwzzbuwmd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_sKY18KBDJfkyVErLZpR-Gg_18p8o7Kr";
+const API_URL = `${SUPABASE_URL}/rest/v1/entries`;
+
+let entries = [];
+const now = new Date();
+let viewYear = now.getFullYear();
+let viewMonth = now.getMonth();
+let selected = isoDate(now);
+let busy = false;
+
+const monthNames = [
+  "Januar","Februar","März","April","Mai","Juni",
+  "Juli","August","September","Oktober","November","Dezember"
+];
+
+const labels = {
+  normal: "Normal",
+  hart: "Hart / verstopft",
+  durchfall: "Durchfall",
+  med: "Medizin"
+};
+
+let editingEntry = null;
+const timeOverlay = document.getElementById("timeOverlay");
+const timeInput = document.getElementById("timeInput");
+
+function apiHeaders(extra = {}){
+  return {
+    "apikey": SUPABASE_KEY,
+    "Authorization": `Bearer ${SUPABASE_KEY}`,
+    ...extra
+  };
+}
+
+function localCache(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+}
+
+function showError(message){
+  console.error(message);
+  alert(message);
+}
+
+function normalizeRow(row){
+  return {
+    id: row.id,
+    date: row.entry_date,
+    time: (row.entry_time || "").slice(0,5),
+    type: row.type
+  };
+}
+
+async function loadEntries(){
+  try{
+    const res = await fetch(
+      `${API_URL}?select=id,entry_date,entry_time,type&order=entry_date.asc,entry_time.asc`,
+      { headers: apiHeaders() }
+    );
+    if(!res.ok) throw new Error(`Laden fehlgeschlagen (${res.status})`);
+    const rows = await res.json();
+    entries = rows.map(normalizeRow);
+    localCache();
+    render();
+  }catch(err){
+    const cached = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    entries = Array.isArray(cached) ? cached : [];
+    render();
+    showError("Supabase konnte nicht erreicht werden. Die zuletzt lokal gespeicherten Daten werden angezeigt.");
+  }
+}
+
+async function migrateLocalEntriesOnce(){
+  if(localStorage.getItem(MIGRATION_KEY) === "1") return;
+
+  const oldEntries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  if(!Array.isArray(oldEntries) || oldEntries.length === 0){
+    localStorage.setItem(MIGRATION_KEY, "1");
+    return;
+  }
+
+  try{
+    const existingRes = await fetch(`${API_URL}?select=id&limit=1`, { headers: apiHeaders() });
+    if(!existingRes.ok) throw new Error("Cloud-Prüfung fehlgeschlagen");
+    const existing = await existingRes.json();
+
+    if(existing.length === 0){
+      const payload = oldEntries.map(e => ({
+        entry_date: e.date,
+        entry_time: e.time,
+        type: e.type
+      }));
+
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: apiHeaders({
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        }),
+        body: JSON.stringify(payload)
+      });
+      if(!res.ok) throw new Error(`Übernahme fehlgeschlagen (${res.status})`);
+    }
+
+    localStorage.setItem(MIGRATION_KEY, "1");
+  }catch(err){
+    console.warn("Lokale V6-Daten konnten noch nicht übernommen werden:", err);
+  }
+}
+
+function openTimeSheet(entry){
+  editingEntry = entry;
+  timeInput.value = entry.time;
+  timeOverlay.classList.add("open");
+  timeOverlay.setAttribute("aria-hidden","false");
+  setTimeout(()=>timeInput.focus(), 260);
+}
+
+function closeTimeSheet(){
+  timeOverlay.classList.remove("open");
+  timeOverlay.setAttribute("aria-hidden","true");
+  setTimeout(()=>{ editingEntry = null; }, 280);
+}
+
+document.getElementById("timeCancel").addEventListener("click", closeTimeSheet);
+
+document.getElementById("timeSave").addEventListener("click", async ()=>{
+  if(!editingEntry || !timeInput.value || busy) return;
+  busy = true;
+  const id = editingEntry.id;
+  const newTime = timeInput.value;
+
+  try{
+    const res = await fetch(`${API_URL}?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: apiHeaders({
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      }),
+      body: JSON.stringify({ entry_time: newTime })
+    });
+    if(!res.ok) throw new Error(`Ändern fehlgeschlagen (${res.status})`);
+
+    const target = entries.find(e=>String(e.id)===String(id));
+    if(target) target.time = newTime;
+    localCache();
+    closeTimeSheet();
+    setTimeout(render, 190);
+  }catch(err){
+    showError("Die Zeit konnte nicht gespeichert werden.");
+  }finally{
+    busy = false;
+  }
+});
+
+timeOverlay.addEventListener("click",(ev)=>{
+  if(ev.target === timeOverlay) closeTimeSheet();
+});
+
+function isoDate(d){
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+
+function fmtTime(date){
+  return date.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+}
+
+function render(){
+  document.getElementById("monthTitle").textContent = `${monthNames[viewMonth]} ${viewYear}`;
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  const first = new Date(viewYear, viewMonth, 1);
+  const last = new Date(viewYear, viewMonth + 1, 0);
+  let startOffset = first.getDay() - 1;
+  if(startOffset < 0) startOffset = 6;
+
+  for(let i=0;i<startOffset;i++){
+    const blank = document.createElement("div");
+    blank.className = "day empty";
+    grid.appendChild(blank);
+  }
+
+  for(let day=1;day<=last.getDate();day++){
+    const d = new Date(viewYear,viewMonth,day);
+    const iso = isoDate(d);
+    const cell = document.createElement("div");
+    cell.className = "day";
+    if(iso === isoDate(new Date())) cell.classList.add("today");
+    if(iso === selected) cell.classList.add("selected");
+
+    const num = document.createElement("div");
+    num.className = "num";
+    num.textContent = day;
+    cell.appendChild(num);
+
+    const list = document.createElement("div");
+    list.className = "entries";
+    entries
+      .filter(e=>e.date===iso)
+      .sort((a,b)=>a.time.localeCompare(b.time))
+      .forEach(e=>{
+        const line = document.createElement("div");
+        line.className = "entry";
+        if(e.type === "med"){
+          line.innerHTML = `<span class="pillIcon">💊</span>${e.time}`;
+        } else {
+          line.innerHTML = `<span class="dot ${e.type}"></span>${e.time}`;
+        }
+        list.appendChild(line);
+      });
+    cell.appendChild(list);
+
+    cell.addEventListener("click",()=>{
+      selected = iso;
+      render();
+    });
+    grid.appendChild(cell);
+  }
+
+  renderSelectedPanel();
+}
+
+function renderSelectedPanel(){
+  const [y,m,d] = selected.split("-").map(Number);
+  const dateObj = new Date(y,m-1,d);
+  document.getElementById("selectedDate").textContent =
+    dateObj.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+  const dayList = document.getElementById("dayList");
+  dayList.innerHTML = "";
+  const dayEntries = entries
+    .filter(e=>e.date===selected)
+    .sort((a,b)=>a.time.localeCompare(b.time));
+
+  if(dayEntries.length===0){
+    dayList.innerHTML = `<div class="emptymsg">Kein Eintrag → kein Stuhlgang</div>`;
+    return;
+  }
+
+  dayEntries.forEach(e=>{
+    const row = document.createElement("div");
+    row.className = "dayitem";
+    const icon = e.type === "med"
+      ? `<span class="pillIcon">💊</span>`
+      : `<span class="dot ${e.type}"></span>`;
+    row.innerHTML = `
+      <span>${icon}<strong>${e.time}</strong> · ${labels[e.type]}</span>
+      <span style="display:flex;gap:6px;flex-shrink:0">
+        <button class="changeTime">Zeit ändern</button>
+        <button class="delete">Löschen</button>
+      </span>
+    `;
+    row.querySelector(".changeTime").addEventListener("click",()=>{
+      openTimeSheet(e);
+    });
+    row.querySelector(".delete").addEventListener("click", async ()=>{
+      if(busy) return;
+      busy = true;
+      try{
+        const res = await fetch(`${API_URL}?id=eq.${encodeURIComponent(e.id)}`, {
+          method: "DELETE",
+          headers: apiHeaders({"Prefer":"return=minimal"})
+        });
+        if(!res.ok) throw new Error(`Löschen fehlgeschlagen (${res.status})`);
+        entries = entries.filter(x=>String(x.id)!==String(e.id));
+        localCache();
+        render();
+      }catch(err){
+        showError("Der Eintrag konnte nicht gelöscht werden.");
+      }finally{
+        busy = false;
+      }
+    });
+    dayList.appendChild(row);
+  });
+}
+
+document.querySelectorAll(".action").forEach(btn=>{
+  btn.addEventListener("click", async ()=>{
+    if(busy) return;
+    busy = true;
+    const n = new Date();
+    const payload = {
+      entry_date: selected,
+      entry_time: fmtTime(n),
+      type: btn.dataset.type
+    };
+
+    try{
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: apiHeaders({
+          "Content-Type": "application/json",
+          "Prefer": "return=representation"
+        }),
+        body: JSON.stringify(payload)
+      });
+      if(!res.ok) throw new Error(`Speichern fehlgeschlagen (${res.status})`);
+      const rows = await res.json();
+      if(rows[0]) entries.push(normalizeRow(rows[0]));
+      localCache();
+      render();
+    }catch(err){
+      showError("Der Eintrag konnte nicht in Supabase gespeichert werden.");
+    }finally{
+      busy = false;
+    }
+  });
+});
+
+document.getElementById("prev").addEventListener("click",()=>{
+  viewMonth--;
+  if(viewMonth<0){viewMonth=11;viewYear--;}
+  selected = `${viewYear}-${String(viewMonth+1).padStart(2,"0")}-01`;
+  render();
+});
+
+document.getElementById("next").addEventListener("click",()=>{
+  viewMonth++;
+  if(viewMonth>11){viewMonth=0;viewYear++;}
+  selected = `${viewYear}-${String(viewMonth+1).padStart(2,"0")}-01`;
+  render();
+});
+
+document.getElementById("todayBtn").addEventListener("click",()=>{
+  const n = new Date();
+  viewYear = n.getFullYear();
+  viewMonth = n.getMonth();
+  selected = isoDate(n);
+  render();
+});
+
+(async function start(){
+  render();
+  await migrateLocalEntriesOnce();
+  await loadEntries();
+})();
+</script>
+
+<script>
+/* PWA-Service-Worker */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(err => console.log("Service Worker:", err));
+  });
+}
+
+/* Desktop-Fallback:
+   Das Manifest startet die installierte PWA mit display: fullscreen.
+   Falls der Browser das beim Start nicht vollständig übernimmt,
+   aktiviert der erste Klick/Tipp echtes Browser-Fullscreen. */
+(function () {
+  const isDesktop = window.matchMedia("(pointer:fine)").matches;
+  async function enterFullscreenOnce() {
+    if (!isDesktop) return;
+    try {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch (e) {
+      // Manche Browser erlauben Fullscreen nur nach einer Benutzeraktion.
+    }
+    window.removeEventListener("pointerdown", enterFullscreenOnce, true);
+  }
+  window.addEventListener("pointerdown", enterFullscreenOnce, true);
+})();
+</script>
+
+</body>
+</html>
