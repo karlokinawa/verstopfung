@@ -1,0 +1,35 @@
+{
+  "name": "Stuhlgang App",
+  "short_name": "Stuhlgang",
+  "description": "Persönliches Stuhlgang- und Medikamenten-Tagebuch",
+  "start_url": "./stuhlgang_v8.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./pill-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./pill-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./pill-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
