@@ -1,5 +1,5 @@
 
-const CACHE = "stuhlgang-v9-20260822";
+const CACHE = "stuhlgang-v10-20260822";
 const APP_SHELL = [
   "./",
   "./index.html",

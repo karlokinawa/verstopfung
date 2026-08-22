@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Stuhlgang V9</title>
+<title>Stuhlgang V10</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./pill-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./pill-192.png">
@@ -743,27 +743,42 @@ function lastTenDays(){
 
 function stoolScoreForDay(day, allDays){
   const stoolTypes = ["normal","hart","durchfall"];
-  const todayCount = entries.filter(e=>e.date===day.iso && stoolTypes.includes(e.type)).length;
+  const stoolDates = entries
+    .filter(e=>stoolTypes.includes(e.type) && e.date)
+    .map(e=>e.date)
+    .sort();
 
-  // More than one bowel movement on the same day rises above the target line.
-  if(todayCount >= 3) return 92;
-  if(todayCount === 2) return 80;
+  const todayCount = stoolDates.filter(d=>d===day.iso).length;
 
-  // Determine distance since the most recent stool entry up to this day.
-  let last = null;
-  for(const e of entries){
-    if(!stoolTypes.includes(e.type) || !e.date || e.date > day.iso) continue;
-    if(last === null || e.date > last) last = e.date;
+  // Too frequent: several bowel movements on the same day.
+  if(todayCount >= 3) return 94;
+  if(todayCount === 2) return 82;
+
+  // Find nearest stool before/on and after this plotted day.
+  const prev = stoolDates.filter(d=>d<=day.iso).pop() || null;
+  const next = stoolDates.find(d=>d>day.iso) || null;
+
+  const daysBetween = (a,b) =>
+    Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00")) / 86400000);
+
+  // A single bowel movement is ideal when the interval to the neighboring
+  // bowel movement is about 2–3 days. Daily bowel movements are above ideal.
+  if(todayCount === 1){
+    const prior = stoolDates.filter(d=>d<day.iso).pop() || null;
+    const following = stoolDates.find(d=>d>day.iso) || null;
+    const interval = prior ? daysBetween(prior,day.iso)
+                           : (following ? daysBetween(day.iso,following) : null);
+    if(interval === 1) return 72;
+    if(interval === 2 || interval === 3 || interval === null) return 55;
+    if(interval >= 4) return 48;
+    return 55;
   }
-  if(last === null) return 18;
 
-  const a = new Date(last + "T12:00:00");
-  const gap = Math.round((day.date-a)/86400000);
-
-  // Personal visual target: a bowel movement every 2–3 days.
-  // The day of a single movement and the following 2 days sit near target.
-  if(todayCount === 1) return 55;
-  if(gap <= 2) return 55;
+  // Empty day: judge how long it has been since the previous movement.
+  // This makes the blue curve actually rise/fall from the real entries.
+  if(!prev) return 28;
+  const gap = daysBetween(prev,day.iso);
+  if(gap <= 2) return 55;  // still in personal ideal rhythm
   if(gap === 3) return 46;
   if(gap === 4) return 34;
   if(gap === 5) return 24;
@@ -771,38 +786,27 @@ function stoolScoreForDay(day, allDays){
 }
 
 function medScoreForDay(day){
-  const medsToday = entries.filter(e=>e.date===day.iso && e.type==="med").length;
+  const medDates = entries
+    .filter(e=>e.type==="med" && e.date)
+    .map(e=>e.date)
+    .sort();
+
+  const medsToday = medDates.filter(d=>d===day.iso).length;
   if(medsToday >= 2) return 94;
 
-  let lastMed = null;
-  for(const e of entries){
-    if(e.type!=="med" || !e.date || e.date > day.iso) continue;
-    if(lastMed === null || e.date > lastMed) lastMed = e.date;
-  }
+  const daysBetween = (a,b) =>
+    Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00")) / 86400000);
 
-  if(lastMed === null) return 55;
-  const a = new Date(lastMed + "T12:00:00");
-  const gap = Math.round((day.date-a)/86400000);
-
-  // Personal visual target: medicine about every 3 days or less often.
-  // Less medicine remains on the good target line.
+  // Medicine every ~3 days is the target. More frequent use goes above ideal.
+  // Less frequent/no medicine remains ideal, as requested.
   if(medsToday === 1){
-    // Check previous medicine date before today to detect too-frequent dosing.
-    const prior = entries
-      .filter(e=>e.type==="med" && e.date < day.iso)
-      .map(e=>e.date)
-      .sort()
-      .pop();
-    if(prior){
-      const p = new Date(prior + "T12:00:00");
-      const interval = Math.round((day.date-p)/86400000);
-      if(interval <= 1) return 94;
-      if(interval === 2) return 78;
-    }
+    const prior = medDates.filter(d=>d<day.iso).pop() || null;
+    if(!prior) return 55;
+    const interval = daysBetween(prior,day.iso);
+    if(interval <= 1) return 94;
+    if(interval === 2) return 76;
     return 55;
   }
-
-  // No medicine: after three days it stays ideal, not "too low".
   return 55;
 }
 
