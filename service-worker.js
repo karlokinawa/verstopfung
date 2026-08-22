@@ -1,7 +1,8 @@
 
-const CACHE = "stuhlgang-v8-20260822";
+const CACHE = "stuhlgang-v9-20260822";
 const APP_SHELL = [
-  "./stuhlgang_v8.html",
+  "./",
+  "./index.html",
   "./manifest.webmanifest",
   "./pill-180.png",
   "./pill-192.png",
@@ -25,8 +26,6 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
-
-  // Supabase always live.
   if (url.hostname.endsWith("supabase.co")) return;
 
   if (event.request.mode === "navigate") {
@@ -34,19 +33,15 @@ self.addEventListener("fetch", event => {
       fetch(event.request)
         .then(response => {
           const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put(event.request, copy));
+          caches.open(CACHE).then(cache => cache.put("./index.html", copy));
           return response;
         })
-        .catch(() => caches.match(event.request).then(r => r || caches.match("./stuhlgang_v8.html")))
+        .catch(() => caches.match("./index.html"))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE).then(cache => cache.put(event.request, copy));
-      return response;
-    }))
+    caches.match(event.request).then(cached => cached || fetch(event.request))
   );
 });

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Stuhlgang V8</title>
+<title>Stuhlgang V9</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./pill-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./pill-192.png">
@@ -304,6 +304,24 @@
     }
   }
 
+
+  .analysisWrap{margin-top:14px}
+  .analysisBtn{
+    width:100%;border:0;border-radius:18px;padding:15px 16px;
+    font-size:17px;font-weight:800;background:#111;color:#fff;
+  }
+  .analysisPanel{
+    display:none;margin-top:12px;background:#fff;border-radius:22px;
+    padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);
+  }
+  .analysisPanel.open{display:block}
+  .analysisTitle{font-size:21px;font-weight:850;margin-bottom:4px}
+  .analysisSub{font-size:12px;color:var(--muted);margin-bottom:12px}
+  .chartLegend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;font-weight:700;margin:0 0 8px}
+  .legendBlue{color:#0a84ff}.legendMed{color:#d99000}
+  .chartBox{width:100%;overflow-x:auto}
+  .chartNote{font-size:11px;color:var(--muted);line-height:1.35;margin-top:8px}
+
 </style>
 </head>
 <body>
@@ -335,6 +353,23 @@
       Ein Tippen speichert automatisch Datum und aktuelle Uhrzeit. Kein Stuhlgang-Eintrag an einem Tag bedeutet automatisch: kein Stuhlgang.
     </div>
     <div class="daylist" id="dayList"></div>
+  </div>
+
+  <div class="analysisWrap">
+    <button class="analysisBtn" id="analysisBtn">📈 Auswertung</button>
+    <div class="analysisPanel" id="analysisPanel">
+      <div class="analysisTitle">Letzte 10 Tage</div>
+      <div class="analysisSub">Persönliche Zielkurve</div>
+      <div class="chartLegend">
+        <span class="legendBlue">● Stuhlgang</span>
+        <span class="legendMed">● Medikament</span>
+      </div>
+      <div class="chartBox" id="chartBox"></div>
+      <div class="chartNote">
+        Zielwerte dieser Darstellung: Stuhlgang ungefähr alle 2–3 Tage. Medikament ungefähr alle 3 Tage oder seltener.
+        Die Kurven werden bei jedem Öffnen neu aus den vorhandenen Einträgen berechnet und nicht separat gespeichert.
+      </div>
+    </div>
   </div>
 </div>
 
@@ -689,6 +724,145 @@ document.getElementById("todayBtn").addEventListener("click",()=>{
   render();
 });
 
+
+function localIsoFromDate(d){
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function lastTenDays(){
+  const end = new Date();
+  end.setHours(12,0,0,0);
+  const days = [];
+  for(let i=9;i>=0;i--){
+    const d = new Date(end);
+    d.setDate(end.getDate()-i);
+    days.push({date:d, iso:localIsoFromDate(d)});
+  }
+  return days;
+}
+
+function stoolScoreForDay(day, allDays){
+  const stoolTypes = ["normal","hart","durchfall"];
+  const todayCount = entries.filter(e=>e.date===day.iso && stoolTypes.includes(e.type)).length;
+
+  // More than one bowel movement on the same day rises above the target line.
+  if(todayCount >= 3) return 92;
+  if(todayCount === 2) return 80;
+
+  // Determine distance since the most recent stool entry up to this day.
+  let last = null;
+  for(const e of entries){
+    if(!stoolTypes.includes(e.type) || !e.date || e.date > day.iso) continue;
+    if(last === null || e.date > last) last = e.date;
+  }
+  if(last === null) return 18;
+
+  const a = new Date(last + "T12:00:00");
+  const gap = Math.round((day.date-a)/86400000);
+
+  // Personal visual target: a bowel movement every 2–3 days.
+  // The day of a single movement and the following 2 days sit near target.
+  if(todayCount === 1) return 55;
+  if(gap <= 2) return 55;
+  if(gap === 3) return 46;
+  if(gap === 4) return 34;
+  if(gap === 5) return 24;
+  return 14;
+}
+
+function medScoreForDay(day){
+  const medsToday = entries.filter(e=>e.date===day.iso && e.type==="med").length;
+  if(medsToday >= 2) return 94;
+
+  let lastMed = null;
+  for(const e of entries){
+    if(e.type!=="med" || !e.date || e.date > day.iso) continue;
+    if(lastMed === null || e.date > lastMed) lastMed = e.date;
+  }
+
+  if(lastMed === null) return 55;
+  const a = new Date(lastMed + "T12:00:00");
+  const gap = Math.round((day.date-a)/86400000);
+
+  // Personal visual target: medicine about every 3 days or less often.
+  // Less medicine remains on the good target line.
+  if(medsToday === 1){
+    // Check previous medicine date before today to detect too-frequent dosing.
+    const prior = entries
+      .filter(e=>e.type==="med" && e.date < day.iso)
+      .map(e=>e.date)
+      .sort()
+      .pop();
+    if(prior){
+      const p = new Date(prior + "T12:00:00");
+      const interval = Math.round((day.date-p)/86400000);
+      if(interval <= 1) return 94;
+      if(interval === 2) return 78;
+    }
+    return 55;
+  }
+
+  // No medicine: after three days it stays ideal, not "too low".
+  return 55;
+}
+
+function renderAnalysis(){
+  const days = lastTenDays();
+  const width = 650, height = 260;
+  const left = 42, right = 18, top = 24, bottom = 44;
+  const plotH = height-top-bottom;
+  const targetScore = 55;
+
+  const x = i => left + i*((width-left-right)/9);
+  const y = score => top + (100-score)/100*plotH;
+
+  const stoolPts = days.map((d,i)=>`${x(i)},${y(stoolScoreForDay(d,days))}`).join(" ");
+  const medPts = days.map((d,i)=>`${x(i)},${y(medScoreForDay(d))}`).join(" ");
+
+  const labels = days.map((d,i)=>{
+    const label = `${d.date.getDate()}.${d.date.getMonth()+1}.`;
+    return `<text x="${x(i)}" y="${height-16}" text-anchor="middle" font-size="11" fill="#8e8e93">${label}</text>`;
+  }).join("");
+
+  const stoolDots = days.map((d,i)=>{
+    const yy=y(stoolScoreForDay(d,days));
+    return `<circle cx="${x(i)}" cy="${yy}" r="4" fill="#0a84ff"/>`;
+  }).join("");
+
+  const medDots = days.map((d,i)=>{
+    const yy=y(medScoreForDay(d));
+    return `<circle cx="${x(i)}" cy="${yy}" r="4" fill="#d99000"/>`;
+  }).join("");
+
+  document.getElementById("chartBox").innerHTML = `
+    <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="10-Tage-Auswertung">
+      <rect x="${left}" y="${y(62)}" width="${width-left-right}" height="${y(48)-y(62)}" rx="8" fill="#34c759" opacity=".10"/>
+      <line x1="${left}" y1="${y(targetScore)}" x2="${width-right}" y2="${y(targetScore)}"
+            stroke="#34c759" stroke-width="2" stroke-dasharray="7 6"/>
+      <text x="${left+4}" y="${y(targetScore)-7}" font-size="11" fill="#248a3d">Ideal</text>
+
+      <text x="6" y="${top+8}" font-size="10" fill="#8e8e93">zu häufig</text>
+      <text x="6" y="${height-bottom-2}" font-size="10" fill="#8e8e93">zu selten</text>
+
+      <polyline points="${stoolPts}" fill="none" stroke="#0a84ff" stroke-width="4"
+                stroke-linejoin="round" stroke-linecap="round"/>
+      <polyline points="${medPts}" fill="none" stroke="#d99000" stroke-width="4"
+                stroke-linejoin="round" stroke-linecap="round"/>
+
+      ${stoolDots}
+      ${medDots}
+      ${labels}
+    </svg>
+  `;
+}
+
+document.getElementById("analysisBtn").addEventListener("click",()=>{
+  const panel=document.getElementById("analysisPanel");
+  const opening=!panel.classList.contains("open");
+  panel.classList.toggle("open");
+  if(opening) renderAnalysis();
+});
+
 (async function start(){
   render();
   await migrateLocalEntriesOnce();
@@ -697,7 +871,6 @@ document.getElementById("todayBtn").addEventListener("click",()=>{
 </script>
 
 <script>
-/* PWA-Service-Worker */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./service-worker.js")
@@ -705,10 +878,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-/* Desktop-Fallback:
-   Das Manifest startet die installierte PWA mit display: fullscreen.
-   Falls der Browser das beim Start nicht vollständig übernimmt,
-   aktiviert der erste Klick/Tipp echtes Browser-Fullscreen. */
 (function () {
   const isDesktop = window.matchMedia("(pointer:fine)").matches;
   async function enterFullscreenOnce() {
@@ -717,9 +886,7 @@ if ("serviceWorker" in navigator) {
       if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
         await document.documentElement.requestFullscreen();
       }
-    } catch (e) {
-      // Manche Browser erlauben Fullscreen nur nach einer Benutzeraktion.
-    }
+    } catch (e) {}
     window.removeEventListener("pointerdown", enterFullscreenOnce, true);
   }
   window.addEventListener("pointerdown", enterFullscreenOnce, true);

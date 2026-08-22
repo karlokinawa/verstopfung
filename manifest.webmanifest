@@ -2,7 +2,7 @@
   "name": "Stuhlgang App",
   "short_name": "Stuhlgang",
   "description": "Persönliches Stuhlgang- und Medikamenten-Tagebuch",
-  "start_url": "./stuhlgang_v8.html",
+  "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
   "display_override": [
