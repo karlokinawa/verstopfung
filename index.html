@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Stuhlgang V10</title>
+<title>Stuhlgang V12</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./pill-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./pill-192.png">
@@ -323,6 +323,18 @@
   .chartNote{font-size:11px;color:var(--muted);line-height:1.35;margin-top:8px}
 
 </style>
+
+<style>
+.analysisWrap{margin-top:14px}
+.analysisBtn{width:100%;border:0;border-radius:18px;padding:15px 16px;font-size:17px;font-weight:800;background:#111;color:#fff}
+.analysisPanel{display:none;margin-top:12px;background:#fff;border-radius:22px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.analysisPanel.open{display:block}
+.analysisTitle{font-size:21px;font-weight:850;margin-bottom:4px}
+.analysisSub{font-size:12px;color:#8e8e93;margin-bottom:12px}
+.chartBox{width:100%;overflow-x:auto}
+.chartNote{font-size:11px;color:#8e8e93;line-height:1.4;margin-top:10px}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -336,7 +348,7 @@
 
   <div class="calendar">
     <div class="weekdays">
-      <div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div>
+      <div id="wd0">Mo</div><div id="wd1">Di</div><div id="wd2">Mi</div><div id="wd3">Do</div><div id="wd4">Fr</div><div id="wd5">Sa</div><div id="wd6">So</div>
     </div>
     <div class="grid" id="grid"></div>
   </div>
@@ -344,36 +356,35 @@
   <div class="panel">
     <div class="selectedDate" id="selectedDate"></div>
     <div class="buttons">
-      <button class="action normalBtn" data-type="normal">🟠 Normal</button>
-      <button class="action hartBtn" data-type="hart">🔴 Hart / verstopft</button>
-      <button class="action durchfallBtn" data-type="durchfall">🟡 Durchfall</button>
-      <button class="action medBtn" data-type="med">💊 Medizin</button>
+      <button class="action normalBtn" data-type="normal" id="btnNormal">🟠 Normal</button>
+      <button class="action hartBtn" data-type="hart" id="btnHard">🔴 Hart / verstopft</button>
+      <button class="action durchfallBtn" data-type="durchfall" id="btnDiarrhea">🟡 Durchfall</button>
+      <button class="action medBtn" data-type="med" id="btnMedicine">💊 Medizin</button>
     </div>
-    <div class="hint">
-      Ein Tippen speichert automatisch Datum und aktuelle Uhrzeit. Kein Stuhlgang-Eintrag an einem Tag bedeutet automatisch: kein Stuhlgang.
-    </div>
+    <div class="hint" id="hintText">Ein Tippen speichert automatisch Datum und aktuelle Uhrzeit. Kein Stuhlgang-Eintrag an einem Tag bedeutet automatisch: kein Stuhlgang.</div>
     <div class="daylist" id="dayList"></div>
   </div>
 
+  
   <div class="analysisWrap">
     <button class="analysisBtn" id="analysisBtn">📈 Auswertung</button>
     <div class="analysisPanel" id="analysisPanel">
-      <div class="analysisTitle">Letzte 10 Tage</div>
-      <div class="analysisSub">Persönliche Zielkurve</div>
-      <div class="chartLegend">
-        <span class="legendBlue">● Stuhlgang</span>
-        <span class="legendMed">● Medikament</span>
-      </div>
-      <div class="chartBox" id="chartBox"></div>
-      <div class="chartNote">
-        Zielwerte dieser Darstellung: Stuhlgang ungefähr alle 2–3 Tage. Medikament ungefähr alle 3 Tage oder seltener.
-        Die Kurven werden bei jedem Öffnen neu aus den vorhandenen Einträgen berechnet und nicht separat gespeichert.
-      </div>
+      <div class="analysisTitle" id="analysisTitleText">Letzte 10 Tage</div>
+      <div class="analysisSub" id="analysisSubText">Persönliche Zielkurven</div>
+
+      <div style="font-weight:850;font-size:18px;margin:8px 0 4px;color:#0a84ff;" id="stoolHeading">🔵 Stuhlgang</div>
+      <div style="font-size:12px;color:#8e8e93;margin-bottom:8px;" id="stoolGoal">Ziel: alle 1–3 Tage</div>
+      <div class="chartBox" id="stoolChartBox"></div>
+
+      <div style="font-weight:850;font-size:18px;margin:18px 0 4px;color:#d99000;" id="medHeading">🟡 Medikament</div>
+      <div style="font-size:12px;color:#8e8e93;margin-bottom:8px;" id="medGoal">Ziel: alle 3 Tage oder seltener</div>
+      <div class="chartBox" id="medChartBox"></div>
+
+      <div class="chartNote" id="chartNote"></div>
     </div>
   </div>
+
 </div>
-
-
 <div class="timeOverlay" id="timeOverlay" aria-hidden="true">
   <div class="timeSheet" role="dialog" aria-modal="true" aria-labelledby="timeSheetTitle">
     <div class="timeSheetTitle" id="timeSheetTitle">Zeitpunkt ändern</div>
@@ -399,17 +410,147 @@ let viewMonth = now.getMonth();
 let selected = isoDate(now);
 let busy = false;
 
-const monthNames = [
-  "Januar","Februar","März","April","Mai","Juni",
-  "Juli","August","September","Oktober","November","Dezember"
-];
+const rawLang = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+const langCode = rawLang.toLowerCase().startsWith("ja") ? "ja"
+               : rawLang.toLowerCase().startsWith("de") ? "de"
+               : "en";
 
-const labels = {
-  normal: "Normal",
-  hart: "Hart / verstopft",
-  durchfall: "Durchfall",
-  med: "Medizin"
+const I18N = {
+  de: {
+    locale:"de-DE",
+    appTitle:"Stuhlgang",
+    today:"Heute",
+    weekdays:["Mo","Di","Mi","Do","Fr","Sa","So"],
+    months:["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],
+    normal:"Normal",
+    hard:"Hart / verstopft",
+    diarrhea:"Durchfall",
+    medicine:"Medizin",
+    hint:"Ein Tippen speichert automatisch Datum und aktuelle Uhrzeit. Kein Stuhlgang-Eintrag an einem Tag bedeutet automatisch: kein Stuhlgang.",
+    noEntry:"Kein Eintrag → kein Stuhlgang",
+    changeTime:"Zeit ändern",
+    delete:"Löschen",
+    changeTimeTitle:"Zeitpunkt ändern",
+    cancel:"Abbrechen",
+    save:"Speichern",
+    analysis:"Auswertung",
+    last10:"Letzte 10 Tage",
+    personalTargets:"Persönliche Zielkurven",
+    stool:"Stuhlgang",
+    stoolGoal:"Ziel: alle 1–3 Tage",
+    medGoal:"Ziel: alle 3 Tage oder seltener",
+    tooFrequent:"zu häufig",
+    ideal:"ideal",
+    tooRare:"zu selten",
+    rarerGood:"seltener = gut",
+    chartNote:"Stuhlgang: mehrmals pro Tag = eher zu häufig; 1–3 Tage Abstand = ideal; ab 4 Tagen = zu selten.<br>Medikament: alle 1–2 Tage = eher zu häufig; alle 3 Tage oder seltener = ideal.<br>Die Kurven werden bei jedem Öffnen neu aus den vorhandenen Supabase-Einträgen berechnet und nicht separat gespeichert.",
+    loadError:"Supabase konnte nicht erreicht werden. Die zuletzt lokal gespeicherten Daten werden angezeigt.",
+    timeError:"Die Zeit konnte nicht gespeichert werden.",
+    deleteError:"Der Eintrag konnte nicht gelöscht werden.",
+    saveError:"Der Eintrag konnte nicht in Supabase gespeichert werden."
+  },
+  en: {
+    locale:"en-US",
+    appTitle:"Bowel Tracker",
+    today:"Today",
+    weekdays:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+    months:["January","February","March","April","May","June","July","August","September","October","November","December"],
+    normal:"Normal",
+    hard:"Hard / constipated",
+    diarrhea:"Diarrhea",
+    medicine:"Medicine",
+    hint:"One tap automatically saves the date and current time. No bowel-movement entry on a day automatically means: no bowel movement.",
+    noEntry:"No entry → no bowel movement",
+    changeTime:"Change time",
+    delete:"Delete",
+    changeTimeTitle:"Change time",
+    cancel:"Cancel",
+    save:"Save",
+    analysis:"Analysis",
+    last10:"Last 10 days",
+    personalTargets:"Personal target curves",
+    stool:"Bowel movement",
+    stoolGoal:"Target: every 1–3 days",
+    medGoal:"Target: every 3 days or less often",
+    tooFrequent:"too frequent",
+    ideal:"ideal",
+    tooRare:"too rare",
+    rarerGood:"less often = good",
+    chartNote:"Bowel movement: several times per day = rather too frequent; an interval of 1–3 days = ideal; 4 days or more = too rare.<br>Medicine: every 1–2 days = rather too frequent; every 3 days or less often = ideal.<br>The curves are recalculated from the current Supabase entries each time they are opened and are not stored separately.",
+    loadError:"Supabase could not be reached. The most recently cached local data are being shown.",
+    timeError:"The time could not be saved.",
+    deleteError:"The entry could not be deleted.",
+    saveError:"The entry could not be saved to Supabase."
+  },
+  ja: {
+    locale:"ja-JP",
+    appTitle:"排便記録",
+    today:"今日",
+    weekdays:["月","火","水","木","金","土","日"],
+    months:["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"],
+    normal:"普通",
+    hard:"硬い・便秘",
+    diarrhea:"下痢",
+    medicine:"薬",
+    hint:"タップすると日付と現在時刻が自動で保存されます。その日に排便の記録がなければ、自動的に「排便なし」とみなします。",
+    noEntry:"記録なし → 排便なし",
+    changeTime:"時間を変更",
+    delete:"削除",
+    changeTimeTitle:"時間を変更",
+    cancel:"キャンセル",
+    save:"保存",
+    analysis:"分析",
+    last10:"直近10日間",
+    personalTargets:"個人目標グラフ",
+    stool:"排便",
+    stoolGoal:"目標：1〜3日に1回",
+    medGoal:"目標：3日に1回以下",
+    tooFrequent:"多すぎ",
+    ideal:"理想",
+    tooRare:"少なすぎ",
+    rarerGood:"少ないほど良い",
+    chartNote:"排便：1日に複数回はやや多すぎ、1〜3日間隔は理想、4日以上空くと少なすぎます。<br>薬：1〜2日ごとはやや多すぎ、3日ごと以下なら理想です。<br>グラフは開くたびにSupabaseの現在の記録から再計算され、分析結果自体は保存されません。",
+    loadError:"Supabaseに接続できません。最後に端末へ保存されたデータを表示します。",
+    timeError:"時刻を保存できませんでした。",
+    deleteError:"記録を削除できませんでした。",
+    saveError:"Supabaseに記録を保存できませんでした。"
+  }
 };
+
+const T = I18N[langCode];
+const monthNames = T.months;
+const labels = {
+  normal: T.normal,
+  hart: T.hard,
+  durchfall: T.diarrhea,
+  med: T.medicine
+};
+
+function applyLanguage(){
+  document.documentElement.lang = langCode;
+  document.title = `${T.appTitle} V12`;
+  document.getElementById("todayBtn").textContent = T.today;
+  T.weekdays.forEach((w,i)=>{
+    const el = document.getElementById(`wd${i}`);
+    if(el) el.textContent = w;
+  });
+  document.getElementById("btnNormal").textContent = `🟠 ${T.normal}`;
+  document.getElementById("btnHard").textContent = `🔴 ${T.hard}`;
+  document.getElementById("btnDiarrhea").textContent = `🟡 ${T.diarrhea}`;
+  document.getElementById("btnMedicine").textContent = `💊 ${T.medicine}`;
+  document.getElementById("hintText").textContent = T.hint;
+  document.getElementById("analysisBtn").textContent = `📈 ${T.analysis}`;
+  document.getElementById("analysisTitleText").textContent = T.last10;
+  document.getElementById("analysisSubText").textContent = T.personalTargets;
+  document.getElementById("stoolHeading").textContent = `🔵 ${T.stool}`;
+  document.getElementById("stoolGoal").textContent = T.stoolGoal;
+  document.getElementById("medHeading").textContent = `🟡 ${T.medicine}`;
+  document.getElementById("medGoal").textContent = T.medGoal;
+  document.getElementById("chartNote").innerHTML = T.chartNote;
+  document.getElementById("timeSheetTitle").textContent = T.changeTimeTitle;
+  document.getElementById("timeCancel").textContent = T.cancel;
+  document.getElementById("timeSave").textContent = T.save;
+}
 
 let editingEntry = null;
 const timeOverlay = document.getElementById("timeOverlay");
@@ -456,7 +597,7 @@ async function loadEntries(){
     const cached = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     entries = Array.isArray(cached) ? cached : [];
     render();
-    showError("Supabase konnte nicht erreicht werden. Die zuletzt lokal gespeicherten Daten werden angezeigt.");
+    showError(T.loadError);
   }
 }
 
@@ -537,7 +678,7 @@ document.getElementById("timeSave").addEventListener("click", async ()=>{
     closeTimeSheet();
     setTimeout(render, 190);
   }catch(err){
-    showError("Die Zeit konnte nicht gespeichert werden.");
+    showError(T.timeError);
   }finally{
     busy = false;
   }
@@ -618,7 +759,7 @@ function renderSelectedPanel(){
   const [y,m,d] = selected.split("-").map(Number);
   const dateObj = new Date(y,m-1,d);
   document.getElementById("selectedDate").textContent =
-    dateObj.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    dateObj.toLocaleDateString(T.locale,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 
   const dayList = document.getElementById("dayList");
   dayList.innerHTML = "";
@@ -627,7 +768,7 @@ function renderSelectedPanel(){
     .sort((a,b)=>a.time.localeCompare(b.time));
 
   if(dayEntries.length===0){
-    dayList.innerHTML = `<div class="emptymsg">Kein Eintrag → kein Stuhlgang</div>`;
+    dayList.innerHTML = `<div class="emptymsg">${T.noEntry}</div>`;
     return;
   }
 
@@ -640,8 +781,8 @@ function renderSelectedPanel(){
     row.innerHTML = `
       <span>${icon}<strong>${e.time}</strong> · ${labels[e.type]}</span>
       <span style="display:flex;gap:6px;flex-shrink:0">
-        <button class="changeTime">Zeit ändern</button>
-        <button class="delete">Löschen</button>
+        <button class="changeTime">${T.changeTime}</button>
+        <button class="delete">${T.delete}</button>
       </span>
     `;
     row.querySelector(".changeTime").addEventListener("click",()=>{
@@ -660,7 +801,7 @@ function renderSelectedPanel(){
         localCache();
         render();
       }catch(err){
-        showError("Der Eintrag konnte nicht gelöscht werden.");
+        showError(T.deleteError);
       }finally{
         busy = false;
       }
@@ -695,7 +836,7 @@ document.querySelectorAll(".action").forEach(btn=>{
       localCache();
       render();
     }catch(err){
-      showError("Der Eintrag konnte nicht in Supabase gespeichert werden.");
+      showError(T.saveError);
     }finally{
       busy = false;
     }
@@ -741,125 +882,90 @@ function lastTenDays(){
   return days;
 }
 
-function stoolScoreForDay(day, allDays){
+
+function stoolScoreForDay(day){
   const stoolTypes = ["normal","hart","durchfall"];
-  const stoolDates = entries
-    .filter(e=>stoolTypes.includes(e.type) && e.date)
-    .map(e=>e.date)
-    .sort();
+  const dates = entries.filter(e=>stoolTypes.includes(e.type) && e.date).map(e=>e.date).sort();
+  const todayCount = dates.filter(d=>d===day.iso).length;
+  const daysBetween = (a,b) => Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00"))/86400000);
 
-  const todayCount = stoolDates.filter(d=>d===day.iso).length;
+  if(todayCount >= 3) return 92;
+  if(todayCount === 2) return 80;
 
-  // Too frequent: several bowel movements on the same day.
-  if(todayCount >= 3) return 94;
-  if(todayCount === 2) return 82;
-
-  // Find nearest stool before/on and after this plotted day.
-  const prev = stoolDates.filter(d=>d<=day.iso).pop() || null;
-  const next = stoolDates.find(d=>d>day.iso) || null;
-
-  const daysBetween = (a,b) =>
-    Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00")) / 86400000);
-
-  // A single bowel movement is ideal when the interval to the neighboring
-  // bowel movement is about 2–3 days. Daily bowel movements are above ideal.
   if(todayCount === 1){
-    const prior = stoolDates.filter(d=>d<day.iso).pop() || null;
-    const following = stoolDates.find(d=>d>day.iso) || null;
-    const interval = prior ? daysBetween(prior,day.iso)
-                           : (following ? daysBetween(day.iso,following) : null);
-    if(interval === 1) return 72;
-    if(interval === 2 || interval === 3 || interval === null) return 55;
-    if(interval >= 4) return 48;
+    const prior = dates.filter(d=>d<day.iso).pop() || null;
+    if(!prior) return 55;
+    const interval = daysBetween(prior, day.iso);
+    if(interval >= 1 && interval <= 3) return 55;
+    if(interval >= 4) return 28;
     return 55;
   }
 
-  // Empty day: judge how long it has been since the previous movement.
-  // This makes the blue curve actually rise/fall from the real entries.
+  const prev = dates.filter(d=>d<=day.iso).pop() || null;
   if(!prev) return 28;
-  const gap = daysBetween(prev,day.iso);
-  if(gap <= 2) return 55;  // still in personal ideal rhythm
-  if(gap === 3) return 46;
-  if(gap === 4) return 34;
+  const gap = daysBetween(prev, day.iso);
+  if(gap <= 3) return 55;
+  if(gap === 4) return 36;
   if(gap === 5) return 24;
   return 14;
 }
 
 function medScoreForDay(day){
-  const medDates = entries
-    .filter(e=>e.type==="med" && e.date)
-    .map(e=>e.date)
-    .sort();
+  const dates = entries.filter(e=>e.type==="med" && e.date).map(e=>e.date).sort();
+  const medsToday = dates.filter(d=>d===day.iso).length;
+  const daysBetween = (a,b) => Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00"))/86400000);
 
-  const medsToday = medDates.filter(d=>d===day.iso).length;
   if(medsToday >= 2) return 94;
-
-  const daysBetween = (a,b) =>
-    Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00")) / 86400000);
-
-  // Medicine every ~3 days is the target. More frequent use goes above ideal.
-  // Less frequent/no medicine remains ideal, as requested.
   if(medsToday === 1){
-    const prior = medDates.filter(d=>d<day.iso).pop() || null;
+    const prior = dates.filter(d=>d<day.iso).pop() || null;
     if(!prior) return 55;
-    const interval = daysBetween(prior,day.iso);
-    if(interval <= 1) return 94;
-    if(interval === 2) return 76;
+    const interval = daysBetween(prior, day.iso);
+    if(interval <= 1) return 92;
+    if(interval === 2) return 78;
     return 55;
   }
   return 55;
 }
 
-function renderAnalysis(){
-  const days = lastTenDays();
-  const width = 650, height = 260;
-  const left = 42, right = 18, top = 24, bottom = 44;
+function renderSingleChart(boxId, days, scoreFn, lineColor, mode){
+  const width = 650, height = 240;
+  const left = 92, right = 18, top = 20, bottom = 40;
   const plotH = height-top-bottom;
-  const targetScore = 55;
-
   const x = i => left + i*((width-left-right)/9);
   const y = score => top + (100-score)/100*plotH;
 
-  const stoolPts = days.map((d,i)=>`${x(i)},${y(stoolScoreForDay(d,days))}`).join(" ");
-  const medPts = days.map((d,i)=>`${x(i)},${y(medScoreForDay(d))}`).join(" ");
+  const scores = days.map(d=>scoreFn(d));
+  const pts = days.map((d,i)=>`${x(i)},${y(scores[i])}`).join(" ");
+  const dots = days.map((d,i)=>`<circle cx="${x(i)}" cy="${y(scores[i])}" r="4.5" fill="${lineColor}"/>`).join("");
+  const labels = days.map((d,i)=>`<text x="${x(i)}" y="${height-11}" text-anchor="middle" font-size="11" fill="#8e8e93">${d.date.toLocaleDateString(T.locale,{day:"numeric",month:"numeric"})}</text>`).join("");
 
-  const labels = days.map((d,i)=>{
-    const label = `${d.date.getDate()}.${d.date.getMonth()+1}.`;
-    return `<text x="${x(i)}" y="${height-16}" text-anchor="middle" font-size="11" fill="#8e8e93">${label}</text>`;
-  }).join("");
+  const bottomText = mode==="stool" ? T.tooRare : T.rarerGood;
+  const bottomColor = mode==="stool" ? "#ff3b30" : "#248a3d";
+  const bottomFill = mode==="stool" ? "#ff3b30" : "#34c759";
 
-  const stoolDots = days.map((d,i)=>{
-    const yy=y(stoolScoreForDay(d,days));
-    return `<circle cx="${x(i)}" cy="${yy}" r="4" fill="#0a84ff"/>`;
-  }).join("");
+  document.getElementById(boxId).innerHTML = `
+    <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+      <rect x="${left}" y="${y(100)}" width="${width-left-right}" height="${y(68)-y(100)}" rx="8" fill="#ffd60a" opacity=".12"/>
+      <rect x="${left}" y="${y(62)}" width="${width-left-right}" height="${y(48)-y(62)}" rx="8" fill="#34c759" opacity=".12"/>
+      <rect x="${left}" y="${y(42)}" width="${width-left-right}" height="${y(0)-y(42)}" rx="8" fill="${bottomFill}" opacity=".10"/>
 
-  const medDots = days.map((d,i)=>{
-    const yy=y(medScoreForDay(d));
-    return `<circle cx="${x(i)}" cy="${yy}" r="4" fill="#d99000"/>`;
-  }).join("");
+      <text x="4" y="${y(82)}" font-size="18" font-weight="800" fill="#d9a400">${T.tooFrequent}</text>
+      <text x="4" y="${y(55)}" font-size="18" font-weight="800" fill="#248a3d">${T.ideal}</text>
+      <text x="4" y="${y(20)}" font-size="18" font-weight="800" fill="${bottomColor}">${bottomText}</text>
 
-  document.getElementById("chartBox").innerHTML = `
-    <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="10-Tage-Auswertung">
-      <rect x="${left}" y="${y(62)}" width="${width-left-right}" height="${y(48)-y(62)}" rx="8" fill="#34c759" opacity=".10"/>
-      <line x1="${left}" y1="${y(targetScore)}" x2="${width-right}" y2="${y(targetScore)}"
-            stroke="#34c759" stroke-width="2" stroke-dasharray="7 6"/>
-      <text x="${left+4}" y="${y(targetScore)-7}" font-size="11" fill="#248a3d">Ideal</text>
-
-      <text x="6" y="${top+8}" font-size="10" fill="#8e8e93">zu häufig</text>
-      <text x="6" y="${height-bottom-2}" font-size="10" fill="#8e8e93">zu selten</text>
-
-      <polyline points="${stoolPts}" fill="none" stroke="#0a84ff" stroke-width="4"
+      <polyline points="${pts}" fill="none" stroke="${lineColor}" stroke-width="4"
                 stroke-linejoin="round" stroke-linecap="round"/>
-      <polyline points="${medPts}" fill="none" stroke="#d99000" stroke-width="4"
-                stroke-linejoin="round" stroke-linecap="round"/>
-
-      ${stoolDots}
-      ${medDots}
+      ${dots}
       ${labels}
     </svg>
   `;
 }
 
+function renderAnalysis(){
+  const days = lastTenDays();
+  renderSingleChart("stoolChartBox", days, stoolScoreForDay, "#0a84ff", "stool");
+  renderSingleChart("medChartBox", days, medScoreForDay, "#d99000", "med");
+}
 document.getElementById("analysisBtn").addEventListener("click",()=>{
   const panel=document.getElementById("analysisPanel");
   const opening=!panel.classList.contains("open");
@@ -868,6 +974,7 @@ document.getElementById("analysisBtn").addEventListener("click",()=>{
 });
 
 (async function start(){
+  applyLanguage();
   render();
   await migrateLocalEntriesOnce();
   await loadEntries();

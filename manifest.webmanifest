@@ -1,7 +1,7 @@
 {
-  "name": "Stuhlgang App",
+  "name": "Stuhlgang / Bowel Tracker / 排便記録",
   "short_name": "Stuhlgang",
-  "description": "Persönliches Stuhlgang- und Medikamenten-Tagebuch",
+  "description": "Bowel movement and medicine tracker",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
