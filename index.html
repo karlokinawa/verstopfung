@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Stuhlgang V12</title>
+<title>Stuhlgang V13</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./pill-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./pill-192.png">
@@ -319,7 +319,7 @@
   .analysisSub{font-size:12px;color:var(--muted);margin-bottom:12px}
   .chartLegend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;font-weight:700;margin:0 0 8px}
   .legendBlue{color:#0a84ff}.legendMed{color:#d99000}
-  .chartBox{width:100%;overflow-x:auto}
+  .chartBox{width:100%;overflow-x:hidden}
   .chartNote{font-size:11px;color:var(--muted);line-height:1.35;margin-top:8px}
 
 </style>
@@ -331,7 +331,7 @@
 .analysisPanel.open{display:block}
 .analysisTitle{font-size:21px;font-weight:850;margin-bottom:4px}
 .analysisSub{font-size:12px;color:#8e8e93;margin-bottom:12px}
-.chartBox{width:100%;overflow-x:auto}
+.chartBox{width:100%;overflow-x:hidden}
 .chartNote{font-size:11px;color:#8e8e93;line-height:1.4;margin-top:10px}
 </style>
 
@@ -369,7 +369,7 @@
   <div class="analysisWrap">
     <button class="analysisBtn" id="analysisBtn">📈 Auswertung</button>
     <div class="analysisPanel" id="analysisPanel">
-      <div class="analysisTitle" id="analysisTitleText">Letzte 10 Tage</div>
+      <div class="analysisTitle" id="analysisTitleText">Letzte 20 Tage</div>
       <div class="analysisSub" id="analysisSubText">Persönliche Zielkurven</div>
 
       <div style="font-weight:850;font-size:18px;margin:8px 0 4px;color:#0a84ff;" id="stoolHeading">🔵 Stuhlgang</div>
@@ -434,7 +434,7 @@ const I18N = {
     cancel:"Abbrechen",
     save:"Speichern",
     analysis:"Auswertung",
-    last10:"Letzte 10 Tage",
+    last10:"Letzte 20 Tage",
     personalTargets:"Persönliche Zielkurven",
     stool:"Stuhlgang",
     stoolGoal:"Ziel: alle 1–3 Tage",
@@ -467,7 +467,7 @@ const I18N = {
     cancel:"Cancel",
     save:"Save",
     analysis:"Analysis",
-    last10:"Last 10 days",
+    last10:"Last 20 days",
     personalTargets:"Personal target curves",
     stool:"Bowel movement",
     stoolGoal:"Target: every 1–3 days",
@@ -500,7 +500,7 @@ const I18N = {
     cancel:"キャンセル",
     save:"保存",
     analysis:"分析",
-    last10:"直近10日間",
+    last10:"直近20日間",
     personalTargets:"個人目標グラフ",
     stool:"排便",
     stoolGoal:"目標：1〜3日に1回",
@@ -528,7 +528,7 @@ const labels = {
 
 function applyLanguage(){
   document.documentElement.lang = langCode;
-  document.title = `${T.appTitle} V12`;
+  document.title = `${T.appTitle} V13`;
   document.getElementById("todayBtn").textContent = T.today;
   T.weekdays.forEach((w,i)=>{
     const el = document.getElementById(`wd${i}`);
@@ -870,11 +870,11 @@ function localIsoFromDate(d){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
-function lastTenDays(){
+function lastTwentyDays(){
   const end = new Date();
   end.setHours(12,0,0,0);
   const days = [];
-  for(let i=9;i>=0;i--){
+  for(let i=19;i>=0;i--){
     const d = new Date(end);
     d.setDate(end.getDate()-i);
     days.push({date:d, iso:localIsoFromDate(d)});
@@ -931,20 +931,24 @@ function renderSingleChart(boxId, days, scoreFn, lineColor, mode){
   const width = 650, height = 240;
   const left = 92, right = 18, top = 20, bottom = 40;
   const plotH = height-top-bottom;
-  const x = i => left + i*((width-left-right)/9);
+  const x = i => left + i*((width-left-right)/(days.length-1));
   const y = score => top + (100-score)/100*plotH;
 
   const scores = days.map(d=>scoreFn(d));
   const pts = days.map((d,i)=>`${x(i)},${y(scores[i])}`).join(" ");
   const dots = days.map((d,i)=>`<circle cx="${x(i)}" cy="${y(scores[i])}" r="4.5" fill="${lineColor}"/>`).join("");
-  const labels = days.map((d,i)=>`<text x="${x(i)}" y="${height-11}" text-anchor="middle" font-size="11" fill="#8e8e93">${d.date.toLocaleDateString(T.locale,{day:"numeric",month:"numeric"})}</text>`).join("");
+  const labelEvery = days.length > 12 ? 2 : 1;
+  const labels = days.map((d,i)=>{
+    if(i % labelEvery !== 0 && i !== days.length-1) return "";
+    return `<text x="${x(i)}" y="${height-11}" text-anchor="middle" font-size="11" fill="#8e8e93">${d.date.toLocaleDateString(T.locale,{day:"numeric",month:"numeric"})}</text>`;
+  }).join("");
 
   const bottomText = mode==="stool" ? T.tooRare : T.rarerGood;
   const bottomColor = mode==="stool" ? "#ff3b30" : "#248a3d";
   const bottomFill = mode==="stool" ? "#ff3b30" : "#34c759";
 
   document.getElementById(boxId).innerHTML = `
-    <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+    <svg width="100%" height="auto" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" style="display:block;max-width:100%;">
       <rect x="${left}" y="${y(100)}" width="${width-left-right}" height="${y(68)-y(100)}" rx="8" fill="#ffd60a" opacity=".12"/>
       <rect x="${left}" y="${y(62)}" width="${width-left-right}" height="${y(48)-y(62)}" rx="8" fill="#34c759" opacity=".12"/>
       <rect x="${left}" y="${y(42)}" width="${width-left-right}" height="${y(0)-y(42)}" rx="8" fill="${bottomFill}" opacity=".10"/>
@@ -962,7 +966,7 @@ function renderSingleChart(boxId, days, scoreFn, lineColor, mode){
 }
 
 function renderAnalysis(){
-  const days = lastTenDays();
+  const days = lastTwentyDays();
   renderSingleChart("stoolChartBox", days, stoolScoreForDay, "#0a84ff", "stool");
   renderSingleChart("medChartBox", days, medScoreForDay, "#d99000", "med");
 }
