@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Stuhlgang V13</title>
+<title>Stuhlgang V16</title>
+
+
+
+<meta name="theme-color" content="#f5f5f7">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./pill-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./pill-192.png">
-<meta name="theme-color" content="#f5f5f7">
 <meta name="apple-mobile-web-app-title" content="Stuhlgang">
 
 <style>
@@ -93,6 +95,15 @@
     overflow:hidden;
   }
   .day:nth-child(7n){border-right:0}
+  .day.previous-month{
+    background:#f5f6f8;
+  }
+  .day.previous-month .num{
+    color:#777;
+  }
+  .day.previous-month .month-tag{
+    font-size:10px; color:#777; margin-top:-4px; margin-bottom:3px;
+  }
   .day.empty{
     background:#fafafa;
     cursor:default;
@@ -177,6 +188,8 @@
   .action.hartBtn{background:var(--hart)}
   .action.durchfallBtn{background:var(--durchfall)}
   .action.medBtn{background:var(--med)}
+  .action.headacheRightBtn{background:#cde2ff;color:#173a68}
+  .action.headacheGeneralBtn{background:#c9f0e7;color:#175348}
   .hint{
     margin:12px 2px 0;
     color:var(--muted);
@@ -344,25 +357,27 @@
     <button class="navbtn" id="next" aria-label="Nächster Monat">›</button>
   </div>
 
-  <h1 id="monthTitle"></h1>
+  <h1 id="monthTitle">November 2026</h1>
 
   <div class="calendar">
     <div class="weekdays">
       <div id="wd0">Mo</div><div id="wd1">Di</div><div id="wd2">Mi</div><div id="wd3">Do</div><div id="wd4">Fr</div><div id="wd5">Sa</div><div id="wd6">So</div>
     </div>
-    <div class="grid" id="grid"></div>
+    <div class="grid" id="grid"><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day"><div class="num">1</div><div class="entries"></div></div><div class="day"><div class="num">2</div><div class="entries"></div></div><div class="day"><div class="num">3</div><div class="entries"></div></div><div class="day"><div class="num">4</div><div class="entries"></div></div><div class="day"><div class="num">5</div><div class="entries"></div></div><div class="day"><div class="num">6</div><div class="entries"></div></div><div class="day"><div class="num">7</div><div class="entries"></div></div><div class="day"><div class="num">8</div><div class="entries"></div></div><div class="day"><div class="num">9</div><div class="entries"></div></div><div class="day today selected"><div class="num">10</div><div class="entries"></div></div><div class="day"><div class="num">11</div><div class="entries"></div></div><div class="day"><div class="num">12</div><div class="entries"></div></div><div class="day"><div class="num">13</div><div class="entries"></div></div><div class="day"><div class="num">14</div><div class="entries"></div></div><div class="day"><div class="num">15</div><div class="entries"></div></div><div class="day"><div class="num">16</div><div class="entries"></div></div><div class="day"><div class="num">17</div><div class="entries"></div></div><div class="day"><div class="num">18</div><div class="entries"></div></div><div class="day"><div class="num">19</div><div class="entries"></div></div><div class="day"><div class="num">20</div><div class="entries"></div></div><div class="day"><div class="num">21</div><div class="entries"></div></div><div class="day"><div class="num">22</div><div class="entries"></div></div><div class="day"><div class="num">23</div><div class="entries"></div></div><div class="day"><div class="num">24</div><div class="entries"></div></div><div class="day"><div class="num">25</div><div class="entries"></div></div><div class="day"><div class="num">26</div><div class="entries"></div></div><div class="day"><div class="num">27</div><div class="entries"></div></div><div class="day"><div class="num">28</div><div class="entries"></div></div><div class="day"><div class="num">29</div><div class="entries"></div></div><div class="day"><div class="num">30</div><div class="entries"></div></div></div>
   </div>
 
   <div class="panel">
-    <div class="selectedDate" id="selectedDate"></div>
+    <div class="selectedDate" id="selectedDate">Dienstag, 10. November 2026</div>
     <div class="buttons">
       <button class="action normalBtn" data-type="normal" id="btnNormal">🟠 Normal</button>
       <button class="action hartBtn" data-type="hart" id="btnHard">🔴 Hart / verstopft</button>
       <button class="action durchfallBtn" data-type="durchfall" id="btnDiarrhea">🟡 Durchfall</button>
       <button class="action medBtn" data-type="med" id="btnMedicine">💊 Medizin</button>
+      <button class="action headacheRightBtn" data-type="head_right" id="btnHeadRight">🤕 Kopfweh rechts (Schläfe)</button>
+      <button class="action headacheGeneralBtn" data-type="head_general" id="btnHeadGeneral">🤕 Kopfweh allgemein</button>
     </div>
     <div class="hint" id="hintText">Ein Tippen speichert automatisch Datum und aktuelle Uhrzeit. Kein Stuhlgang-Eintrag an einem Tag bedeutet automatisch: kein Stuhlgang.</div>
-    <div class="daylist" id="dayList"></div>
+    <div class="daylist" id="dayList"><div class="emptymsg">Kalender-Vorschau – gespeicherte Einträge erscheinen nach dem Laden.</div></div>
   </div>
 
   
@@ -380,6 +395,9 @@
       <div style="font-size:12px;color:#8e8e93;margin-bottom:8px;" id="medGoal">Ziel: alle 3 Tage oder seltener</div>
       <div class="chartBox" id="medChartBox"></div>
 
+      <div style="font-weight:850;font-size:18px;margin:18px 0 4px;color:#8e44ad;" id="headHeading">🧠 Kopfschmerzen</div>
+      <div style="font-size:12px;color:#8e8e93;margin-bottom:8px;" id="headGoal">Oben = Kopfweh · unten = kein Kopfweh</div>
+      <div class="chartBox" id="headChartBox"></div>
       <div class="chartNote" id="chartNote"></div>
     </div>
   </div>
@@ -398,6 +416,12 @@
 
 <script>
 const STORAGE_KEY = "stuhlgang_v1_entries";
+const HEADACHE_KEY = "stuhlgang_v14_headaches";
+let headaches = [];
+const isHeadache = type => type === "head_right" || type === "head_general";
+function saveHeadaches(){ localStorage.setItem(HEADACHE_KEY, JSON.stringify(headaches)); }
+function allEntries(){ return entries.concat(headaches); }
+function loadHeadaches(){ try { const a=JSON.parse(localStorage.getItem(HEADACHE_KEY)||"[]"); headaches=Array.isArray(a)?a.filter(e=>isHeadache(e.type)):[]; }catch(e){ headaches=[]; } }
 const MIGRATION_KEY = "stuhlgang_v7_supabase_migrated";
 const SUPABASE_URL = "https://ygqwjigcgqgvwzzbuwmd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_sKY18KBDJfkyVErLZpR-Gg_18p8o7Kr";
@@ -426,7 +450,10 @@ const I18N = {
     hard:"Hart / verstopft",
     diarrhea:"Durchfall",
     medicine:"Medizin",
-    hint:"Ein Tippen speichert automatisch Datum und aktuelle Uhrzeit. Kein Stuhlgang-Eintrag an einem Tag bedeutet automatisch: kein Stuhlgang.",
+    headRight:"Kopfweh rechts (Schläfe)",
+    headGeneral:"Kopfweh allgemein",
+    headacheExists:"Für diesen Tag ist bereits ein Kopfschmerz-Eintrag vorhanden. Bitte zuerst den vorhandenen Eintrag löschen.",
+    hint:"Ein Tippen speichert Datum und Uhrzeit. Kopfschmerzen: maximal ein Eintrag pro Tag. Kein Stuhlgang-Eintrag bedeutet: kein Stuhlgang.",
     noEntry:"Kein Eintrag → kein Stuhlgang",
     changeTime:"Zeit ändern",
     delete:"Löschen",
@@ -459,7 +486,10 @@ const I18N = {
     hard:"Hard / constipated",
     diarrhea:"Diarrhea",
     medicine:"Medicine",
-    hint:"One tap automatically saves the date and current time. No bowel-movement entry on a day automatically means: no bowel movement.",
+    headRight:"Headache right temple",
+    headGeneral:"General headache",
+    headacheExists:"A headache is already recorded for this day. Delete it before adding another.",
+    hint:"A tap saves date and time. Headaches: one entry per day. No bowel entry means no bowel movement.",
     noEntry:"No entry → no bowel movement",
     changeTime:"Change time",
     delete:"Delete",
@@ -492,7 +522,10 @@ const I18N = {
     hard:"硬い・便秘",
     diarrhea:"下痢",
     medicine:"薬",
-    hint:"タップすると日付と現在時刻が自動で保存されます。その日に排便の記録がなければ、自動的に「排便なし」とみなします。",
+    headRight:"右こめかみの頭痛",
+    headGeneral:"頭全体の痛み",
+    headacheExists:"この日はすでに頭痛が記録されています。変更するには既存の記録を削除してください。",
+    hint:"タップで日時を保存します。頭痛は1日1件まで。排便記録がない日は排便なしとみなします。",
     noEntry:"記録なし → 排便なし",
     changeTime:"時間を変更",
     delete:"削除",
@@ -523,12 +556,14 @@ const labels = {
   normal: T.normal,
   hart: T.hard,
   durchfall: T.diarrhea,
-  med: T.medicine
+  med: T.medicine,
+  head_right: T.headRight,
+  head_general: T.headGeneral
 };
 
 function applyLanguage(){
   document.documentElement.lang = langCode;
-  document.title = `${T.appTitle} V13`;
+  document.title = `${T.appTitle} V14`;
   document.getElementById("todayBtn").textContent = T.today;
   T.weekdays.forEach((w,i)=>{
     const el = document.getElementById(`wd${i}`);
@@ -538,6 +573,8 @@ function applyLanguage(){
   document.getElementById("btnHard").textContent = `🔴 ${T.hard}`;
   document.getElementById("btnDiarrhea").textContent = `🟡 ${T.diarrhea}`;
   document.getElementById("btnMedicine").textContent = `💊 ${T.medicine}`;
+  document.getElementById("btnHeadRight").textContent = `🤕 ${T.headRight}`;
+  document.getElementById("btnHeadGeneral").textContent = `🤕 ${T.headGeneral}`;
   document.getElementById("hintText").textContent = T.hint;
   document.getElementById("analysisBtn").textContent = `📈 ${T.analysis}`;
   document.getElementById("analysisTitleText").textContent = T.last10;
@@ -546,6 +583,8 @@ function applyLanguage(){
   document.getElementById("stoolGoal").textContent = T.stoolGoal;
   document.getElementById("medHeading").textContent = `🟡 ${T.medicine}`;
   document.getElementById("medGoal").textContent = T.medGoal;
+  document.getElementById("headHeading").textContent = langCode==="ja" ? "🧠 頭痛" : langCode==="en" ? "🧠 Headache" : "🧠 Kopfschmerzen";
+  document.getElementById("headGoal").textContent = langCode==="ja" ? "上 = 頭痛あり · 下 = 頭痛なし" : langCode==="en" ? "High = headache · Low = no headache" : "Oben = Kopfweh · unten = kein Kopfweh";
   document.getElementById("chartNote").innerHTML = T.chartNote;
   document.getElementById("timeSheetTitle").textContent = T.changeTimeTitle;
   document.getElementById("timeCancel").textContent = T.cancel;
@@ -662,6 +701,11 @@ document.getElementById("timeSave").addEventListener("click", async ()=>{
   const newTime = timeInput.value;
 
   try{
+    if(isHeadache(editingEntry.type)){
+      const target=headaches.find(e=>String(e.id)===String(id));
+      if(target) target.time=newTime;
+      saveHeadaches(); closeTimeSheet(); setTimeout(render,190); return;
+    }
     const res = await fetch(`${API_URL}?id=eq.${encodeURIComponent(id)}`, {
       method: "PATCH",
       headers: apiHeaders({
@@ -709,34 +753,39 @@ function render(){
   let startOffset = first.getDay() - 1;
   if(startOffset < 0) startOffset = 6;
 
-  for(let i=0;i<startOffset;i++){
-    const blank = document.createElement("div");
-    blank.className = "day empty";
-    grid.appendChild(blank);
-  }
-
-  for(let day=1;day<=last.getDate();day++){
+  // Show the final days of the previous month in the first calendar week.
+  // They remain clickable and display their actual saved entries.
+  for(let day=1-startOffset;day<=last.getDate();day++){
     const d = new Date(viewYear,viewMonth,day);
     const iso = isoDate(d);
     const cell = document.createElement("div");
     cell.className = "day";
+    if(day < 1) cell.classList.add("previous-month");
     if(iso === isoDate(new Date())) cell.classList.add("today");
     if(iso === selected) cell.classList.add("selected");
 
     const num = document.createElement("div");
     num.className = "num";
-    num.textContent = day;
+    num.textContent = d.getDate();
     cell.appendChild(num);
+    if(day < 1){
+      const tag = document.createElement("div");
+      tag.className = "month-tag";
+      tag.textContent = "Vormonat";
+      cell.appendChild(tag);
+    }
 
     const list = document.createElement("div");
     list.className = "entries";
-    entries
+    allEntries()
       .filter(e=>e.date===iso)
       .sort((a,b)=>a.time.localeCompare(b.time))
       .forEach(e=>{
         const line = document.createElement("div");
         line.className = "entry";
-        if(e.type === "med"){
+        if(isHeadache(e.type)){
+          line.textContent = `${e.type === "head_right" ? "🤕" : "🧠"} ${e.time}`;
+        } else if(e.type === "med"){
           line.innerHTML = `<span class="pillIcon">💊</span>${e.time}`;
         } else {
           line.innerHTML = `<span class="dot ${e.type}"></span>${e.time}`;
@@ -763,7 +812,7 @@ function renderSelectedPanel(){
 
   const dayList = document.getElementById("dayList");
   dayList.innerHTML = "";
-  const dayEntries = entries
+  const dayEntries = allEntries()
     .filter(e=>e.date===selected)
     .sort((a,b)=>a.time.localeCompare(b.time));
 
@@ -775,7 +824,7 @@ function renderSelectedPanel(){
   dayEntries.forEach(e=>{
     const row = document.createElement("div");
     row.className = "dayitem";
-    const icon = e.type === "med"
+    const icon = isHeadache(e.type) ? (e.type === "head_right" ? "🤕" : "🧠") : e.type === "med"
       ? `<span class="pillIcon">💊</span>`
       : `<span class="dot ${e.type}"></span>`;
     row.innerHTML = `
@@ -792,6 +841,10 @@ function renderSelectedPanel(){
       if(busy) return;
       busy = true;
       try{
+        if(isHeadache(e.type)){
+          headaches = headaches.filter(x=>String(x.id)!==String(e.id));
+          saveHeadaches(); render(); return;
+        }
         const res = await fetch(`${API_URL}?id=eq.${encodeURIComponent(e.id)}`, {
           method: "DELETE",
           headers: apiHeaders({"Prefer":"return=minimal"})
@@ -815,6 +868,11 @@ document.querySelectorAll(".action").forEach(btn=>{
     if(busy) return;
     busy = true;
     const n = new Date();
+    if(isHeadache(btn.dataset.type)){
+      if(headaches.some(e=>e.date===selected)){ busy=false; alert(T.headacheExists); return; }
+      headaches.push({id:`head_${Date.now()}_${Math.random().toString(36).slice(2)}`,date:selected,time:fmtTime(n),type:btn.dataset.type});
+      saveHeadaches(); render(); busy=false; return;
+    }
     const payload = {
       entry_date: selected,
       entry_time: fmtTime(n),
@@ -965,10 +1023,29 @@ function renderSingleChart(boxId, days, scoreFn, lineColor, mode){
   `;
 }
 
+function renderHeadacheChart(days){
+  const width=650,height=240,left=92,right=18,top=20,bottom=40;
+  const x=i=>left+i*((width-left-right)/(days.length-1));
+  const y=present=>present?top+42:height-bottom-28;
+  const values=days.map(d=>headaches.some(e=>e.date===d.iso && isHeadache(e.type)));
+  const pts=values.map((v,i)=>`${x(i)},${y(v)}`).join(" ");
+  const labels=days.map((d,i)=>(i%2===0||i===days.length-1)?`<text x="${x(i)}" y="${height-11}" text-anchor="middle" font-size="11" fill="#8e8e93">${d.date.toLocaleDateString(T.locale,{day:"numeric",month:"numeric"})}</text>`:"").join("");
+  const high=langCode==="ja"?"頭痛あり":langCode==="en"?"Headache":"Kopfweh";
+  const low=langCode==="ja"?"なし":langCode==="en"?"None":"Kein Kopfweh";
+  document.getElementById("headChartBox").innerHTML=`<svg width="100%" viewBox="0 0 ${width} ${height}" style="display:block;max-width:100%;">
+    <rect x="${left}" y="${top+12}" width="${width-left-right}" height="70" rx="8" fill="#af52de" opacity=".10"/>
+    <rect x="${left}" y="${height-bottom-60}" width="${width-left-right}" height="76" rx="8" fill="#34c759" opacity=".10"/>
+    <text x="4" y="${y(true)+6}" font-size="16" font-weight="800" fill="#8e44ad">${high}</text>
+    <text x="4" y="${y(false)+6}" font-size="14" font-weight="800" fill="#248a3d">${low}</text>
+    <polyline points="${pts}" fill="none" stroke="#af52de" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    ${values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="#af52de"/>`).join("")}
+    ${labels}</svg>`;
+}
 function renderAnalysis(){
   const days = lastTwentyDays();
   renderSingleChart("stoolChartBox", days, stoolScoreForDay, "#0a84ff", "stool");
   renderSingleChart("medChartBox", days, medScoreForDay, "#d99000", "med");
+  renderHeadacheChart(days);
 }
 document.getElementById("analysisBtn").addEventListener("click",()=>{
   const panel=document.getElementById("analysisPanel");
@@ -977,6 +1054,7 @@ document.getElementById("analysisBtn").addEventListener("click",()=>{
   if(opening) renderAnalysis();
 });
 
+loadHeadaches();
 (async function start(){
   applyLanguage();
   render();
@@ -986,12 +1064,7 @@ document.getElementById("analysisBtn").addEventListener("click",()=>{
 </script>
 
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(err => console.log("Service Worker:", err));
-  });
-}
+
 
 (function () {
   const isDesktop = window.matchMedia("(pointer:fine)").matches;
@@ -1008,5 +1081,10 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(console.warn));
+}
+</script>
 </body>
 </html>

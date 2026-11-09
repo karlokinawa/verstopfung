@@ -1,8 +1,8 @@
 {
-  "name": "Stuhlgang / Bowel Tracker / 排便記録",
+  "name": "Stuhlgang V16 – Kalender und Auswertung",
   "short_name": "Stuhlgang",
-  "description": "Bowel movement and medicine tracker",
-  "start_url": "./",
+  "description": "Bowel movement, medicine and headache tracker",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
   "display_override": [
