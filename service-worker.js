@@ -1,4 +1,4 @@
-const CACHE = "stuhlgang-v16-20261110";
+const CACHE = "stuhlgang-v16-1-20261110";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./pill-180.png", "./pill-192.png", "./pill-512.png", "./pill-1024.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));

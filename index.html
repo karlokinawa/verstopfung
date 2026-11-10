@@ -422,10 +422,36 @@ const isHeadache = type => type === "head_right" || type === "head_general";
 function saveHeadaches(){ localStorage.setItem(HEADACHE_KEY, JSON.stringify(headaches)); }
 function allEntries(){ return entries.concat(headaches); }
 function loadHeadaches(){ try { const a=JSON.parse(localStorage.getItem(HEADACHE_KEY)||"[]"); headaches=Array.isArray(a)?a.filter(e=>isHeadache(e.type)):[]; }catch(e){ headaches=[]; } }
+function normalizeHeadache(row){ return {id:row.id,date:row.entry_date,time:(row.entry_time||"").slice(0,5),type:row.type}; }
+async function headRequest(url,options={}){
+  const res=await fetch(url,{...options,headers:apiHeaders(options.headers||{})});
+  if(!res.ok) throw new Error(`Kopfschmerz-Synchronisation: HTTP ${res.status}: ${(await res.text()).slice(0,200)}`);
+  return res;
+}
+async function syncHeadaches(){
+  try{
+    const response=await headRequest(`${HEAD_API_URL}?select=id,entry_date,entry_time,type&order=entry_date.asc`);
+    const remote=(await response.json()).map(normalizeHeadache);
+    // Import existing device-only records without overwriting any cloud date.
+    const local=headaches.filter(e=>isHeadache(e.type));
+    const missing=local.filter(e=>!remote.some(r=>r.date===e.date));
+    for(const item of missing){
+      try{
+        await headRequest(HEAD_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({entry_date:item.date,entry_time:item.time,type:item.type})});
+        remote.push({...item});
+      }catch(err){console.warn("Lokaler Kopfschmerzeintrag noch nicht übertragen:",err);}
+    }
+    const latest=await headRequest(`${HEAD_API_URL}?select=id,entry_date,entry_time,type&order=entry_date.asc`);
+    const cloud=(await latest.json()).map(normalizeHeadache);
+    headaches=[...cloud,...missing.filter(e=>!cloud.some(r=>r.date===e.date))];
+    saveHeadaches();render();
+  }catch(err){console.warn(err); /* Keep device-only headache records intact */}
+}
 const MIGRATION_KEY = "stuhlgang_v7_supabase_migrated";
 const SUPABASE_URL = "https://ygqwjigcgqgvwzzbuwmd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_sKY18KBDJfkyVErLZpR-Gg_18p8o7Kr";
 const API_URL = `${SUPABASE_URL}/rest/v1/entries`;
+const HEAD_API_URL = `${SUPABASE_URL}/rest/v1/headache_entries`;
 
 let entries = [];
 const now = new Date();
@@ -703,7 +729,10 @@ document.getElementById("timeSave").addEventListener("click", async ()=>{
   try{
     if(isHeadache(editingEntry.type)){
       const target=headaches.find(e=>String(e.id)===String(id));
-      if(target) target.time=newTime;
+      if(target){
+        if(!String(target.id).startsWith("head_")) await headRequest(`${HEAD_API_URL}?id=eq.${encodeURIComponent(id)}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({entry_time:newTime})});
+        target.time=newTime;
+      }
       saveHeadaches(); closeTimeSheet(); setTimeout(render,190); return;
     }
     const res = await fetch(`${API_URL}?id=eq.${encodeURIComponent(id)}`, {
@@ -842,6 +871,7 @@ function renderSelectedPanel(){
       busy = true;
       try{
         if(isHeadache(e.type)){
+          if(!String(e.id).startsWith("head_")) await headRequest(`${HEAD_API_URL}?id=eq.${encodeURIComponent(e.id)}`,{method:"DELETE"});
           headaches = headaches.filter(x=>String(x.id)!==String(e.id));
           saveHeadaches(); render(); return;
         }
@@ -870,7 +900,12 @@ document.querySelectorAll(".action").forEach(btn=>{
     const n = new Date();
     if(isHeadache(btn.dataset.type)){
       if(headaches.some(e=>e.date===selected)){ busy=false; alert(T.headacheExists); return; }
-      headaches.push({id:`head_${Date.now()}_${Math.random().toString(36).slice(2)}`,date:selected,time:fmtTime(n),type:btn.dataset.type});
+      const localItem={id:`head_${Date.now()}_${Math.random().toString(36).slice(2)}`,date:selected,time:fmtTime(n),type:btn.dataset.type};
+      try{
+        const res=await headRequest(HEAD_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({entry_date:localItem.date,entry_time:localItem.time,type:localItem.type})});
+        const rows=await res.json();
+        headaches.push(rows[0]?normalizeHeadache(rows[0]):localItem);
+      }catch(err){console.warn(err);headaches.push(localItem);alert("Kopfweh lokal gespeichert. Cloud-Synchronisation derzeit nicht verfügbar. Bitte Supabase-Einrichtung prüfen.");}
       saveHeadaches(); render(); busy=false; return;
     }
     const payload = {
@@ -1051,7 +1086,7 @@ document.getElementById("analysisBtn").addEventListener("click",()=>{
   const panel=document.getElementById("analysisPanel");
   const opening=!panel.classList.contains("open");
   panel.classList.toggle("open");
-  if(opening) renderAnalysis();
+  if(opening){renderAnalysis();syncHeadaches().then(()=>renderAnalysis());}
 });
 
 loadHeadaches();
@@ -1060,6 +1095,7 @@ loadHeadaches();
   render();
   await migrateLocalEntriesOnce();
   await loadEntries();
+  await syncHeadaches();
 })();
 </script>
 
