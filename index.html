@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Stuhlgang V16</title>
+<title>Stuhlgang V16.2</title>
 
 
 
@@ -348,7 +348,27 @@
 .chartNote{font-size:11px;color:#8e8e93;line-height:1.4;margin-top:10px}
 </style>
 
-</head>
+<style>
+.monthRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.monthRow h1{margin:8px 0;min-width:0;font-size:clamp(25px,6vw,38px)}
+.langSwitch{display:flex;gap:3px;background:white;padding:3px;border-radius:12px;flex-shrink:0}
+.langSwitch button{border:0;border-radius:9px;background:transparent;color:#444;padding:8px 7px;font-weight:750;font-size:12px;cursor:pointer}
+.langSwitch button[aria-pressed="true"]{background:#dce8fa;color:#173a68}
+.buttons{grid-template-columns:repeat(4,minmax(0,1fr))}
+.headButtons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.action.headacheMildBtn{background:#eadcf8;color:#713b99}
+.action.headacheRightBtn,.action.headacheGeneralBtn,.action.headacheMildBtn{overflow-wrap:anywhere}
+.sennaButton{display:block;margin:0 auto 5px;width:100%;max-width:62px;height:auto;border-radius:3px}
+.sennaCalendar{display:block;width:100%;max-width:37px;height:auto;border-radius:2px;margin-bottom:1px}
+.sennaInline{width:36px;height:auto;vertical-align:middle;margin-right:4px;border-radius:2px}
+.sennaInfo{width:64px;height:auto;border-radius:3px}
+.medicationInfo{display:flex;gap:8px;align-items:center;background:#f7f7fa;border-radius:10px;padding:10px;margin:6px 0 12px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.headMildIcon{color:#713b99;background:#eadcf8;border-radius:3px;display:inline-block;line-height:1.25}
+.action:disabled,.changeTime:disabled,.delete:disabled{opacity:.65;cursor:wait}
+.syncStatus{color:#8a5600;background:#fff3d3;margin-top:10px;font-size:12px;line-height:1.4;padding:8px;border-radius:8px}
+.dayitem>span:first-child{min-width:0;overflow-wrap:anywhere}
+@media(max-width:460px){.headButtons{gap:6px;margin-top:6px}.medicationInfo{font-size:12px}.langSwitch button{padding:7px 5px}.monthRow{gap:4px}.dayitem{font-size:13px}.changeTime,.delete{font-size:11px;padding:7px 6px}.sennaCalendar{max-width:30px}}
+</style></head>
 <body>
 <div class="app">
   <div class="topbar">
@@ -357,26 +377,30 @@
     <button class="navbtn" id="next" aria-label="Nächster Monat">›</button>
   </div>
 
-  <h1 id="monthTitle">November 2026</h1>
+  <div class="monthRow"><h1 id="monthTitle"></h1><div class="langSwitch" aria-label="Language / Sprache / 言語"><button id="langDE" type="button" aria-pressed="false" lang="de">🇩🇪 DE</button><button id="langJA" type="button" aria-pressed="false" lang="ja">🇯🇵 日本語</button><button id="langEN" type="button" aria-pressed="false" lang="en">EN</button></div></div>
 
   <div class="calendar">
     <div class="weekdays">
       <div id="wd0">Mo</div><div id="wd1">Di</div><div id="wd2">Mi</div><div id="wd3">Do</div><div id="wd4">Fr</div><div id="wd5">Sa</div><div id="wd6">So</div>
     </div>
-    <div class="grid" id="grid"><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day"><div class="num">1</div><div class="entries"></div></div><div class="day"><div class="num">2</div><div class="entries"></div></div><div class="day"><div class="num">3</div><div class="entries"></div></div><div class="day"><div class="num">4</div><div class="entries"></div></div><div class="day"><div class="num">5</div><div class="entries"></div></div><div class="day"><div class="num">6</div><div class="entries"></div></div><div class="day"><div class="num">7</div><div class="entries"></div></div><div class="day"><div class="num">8</div><div class="entries"></div></div><div class="day"><div class="num">9</div><div class="entries"></div></div><div class="day today selected"><div class="num">10</div><div class="entries"></div></div><div class="day"><div class="num">11</div><div class="entries"></div></div><div class="day"><div class="num">12</div><div class="entries"></div></div><div class="day"><div class="num">13</div><div class="entries"></div></div><div class="day"><div class="num">14</div><div class="entries"></div></div><div class="day"><div class="num">15</div><div class="entries"></div></div><div class="day"><div class="num">16</div><div class="entries"></div></div><div class="day"><div class="num">17</div><div class="entries"></div></div><div class="day"><div class="num">18</div><div class="entries"></div></div><div class="day"><div class="num">19</div><div class="entries"></div></div><div class="day"><div class="num">20</div><div class="entries"></div></div><div class="day"><div class="num">21</div><div class="entries"></div></div><div class="day"><div class="num">22</div><div class="entries"></div></div><div class="day"><div class="num">23</div><div class="entries"></div></div><div class="day"><div class="num">24</div><div class="entries"></div></div><div class="day"><div class="num">25</div><div class="entries"></div></div><div class="day"><div class="num">26</div><div class="entries"></div></div><div class="day"><div class="num">27</div><div class="entries"></div></div><div class="day"><div class="num">28</div><div class="entries"></div></div><div class="day"><div class="num">29</div><div class="entries"></div></div><div class="day"><div class="num">30</div><div class="entries"></div></div></div>
+    <div class="grid" id="grid"></div>
   </div>
 
   <div class="panel">
-    <div class="selectedDate" id="selectedDate">Dienstag, 10. November 2026</div>
+    <div class="selectedDate" id="selectedDate"></div>
     <div class="buttons">
       <button class="action normalBtn" data-type="normal" id="btnNormal">🟠 Normal</button>
       <button class="action hartBtn" data-type="hart" id="btnHard">🔴 Hart / verstopft</button>
       <button class="action durchfallBtn" data-type="durchfall" id="btnDiarrhea">🟡 Durchfall</button>
-      <button class="action medBtn" data-type="med" id="btnMedicine">💊 Medizin</button>
+      <button class="action medBtn" data-type="med" id="btnMedicine"><img class="sennaButton" src="./senna-symbol.png" alt="センナ"> <span id="medButtonLabel">Abführmittel</span></button>
+    </div>
+    <div class="headButtons">
       <button class="action headacheRightBtn" data-type="head_right" id="btnHeadRight">🤕 Kopfweh rechts (Schläfe)</button>
-      <button class="action headacheGeneralBtn" data-type="head_general" id="btnHeadGeneral">🤕 Kopfweh allgemein</button>
+      <button class="action headacheGeneralBtn" data-type="head_general" id="btnHeadGeneral">🤕 Starke Kopfschmerzen allgemein</button>
+      <button class="action headacheMildBtn" data-type="head_mild" id="btnHeadMild">🤕 Leichte Kopfschmerzen</button>
     </div>
     <div class="hint" id="hintText">Ein Tippen speichert automatisch Datum und aktuelle Uhrzeit. Kein Stuhlgang-Eintrag an einem Tag bedeutet automatisch: kein Stuhlgang.</div>
+    <div id="headSyncStatus" class="syncStatus" role="status" hidden></div>
     <div class="daylist" id="dayList"><div class="emptymsg">Kalender-Vorschau – gespeicherte Einträge erscheinen nach dem Laden.</div></div>
   </div>
 
@@ -394,10 +418,12 @@
       <div style="font-weight:850;font-size:18px;margin:18px 0 4px;color:#d99000;" id="medHeading">🟡 Medikament</div>
       <div style="font-size:12px;color:#8e8e93;margin-bottom:8px;" id="medGoal">Ziel: alle 3 Tage oder seltener</div>
       <div class="chartBox" id="medChartBox"></div>
+      <div class="medicationInfo"><img class="sennaInfo" src="./senna-symbol.png" alt="センナ"><div id="sennaNote"></div></div>
 
       <div style="font-weight:850;font-size:18px;margin:18px 0 4px;color:#8e44ad;" id="headHeading">🧠 Kopfschmerzen</div>
       <div style="font-size:12px;color:#8e8e93;margin-bottom:8px;" id="headGoal">Oben = Kopfweh · unten = kein Kopfweh</div>
       <div class="chartBox" id="headChartBox"></div>
+      <div class="medicationInfo"><span aria-hidden="true">🤕</span><div id="eveNote"></div></div>
       <div class="chartNote" id="chartNote"></div>
     </div>
   </div>
@@ -418,7 +444,7 @@
 const STORAGE_KEY = "stuhlgang_v1_entries";
 const HEADACHE_KEY = "stuhlgang_v14_headaches";
 let headaches = [];
-const isHeadache = type => type === "head_right" || type === "head_general";
+const isHeadache = type => ["head_right","head_general","head_mild"].includes(type);
 function saveHeadaches(){ localStorage.setItem(HEADACHE_KEY, JSON.stringify(headaches)); }
 function allEntries(){ return entries.concat(headaches); }
 function loadHeadaches(){ try { const a=JSON.parse(localStorage.getItem(HEADACHE_KEY)||"[]"); headaches=Array.isArray(a)?a.filter(e=>isHeadache(e.type)):[]; }catch(e){ headaches=[]; } }
@@ -428,24 +454,35 @@ async function headRequest(url,options={}){
   if(!res.ok) throw new Error(`Kopfschmerz-Synchronisation: HTTP ${res.status}: ${(await res.text()).slice(0,200)}`);
   return res;
 }
+let syncingHeads = false;
+let headSyncFailed = false;
+const isPendingHead = e => String(e.id).startsWith("head_");
+function renderHeadStatus(){
+  const el=document.getElementById("headSyncStatus");
+  const pending=headaches.some(isPendingHead);
+  el.hidden=!(pending || headSyncFailed);
+  el.textContent=pending?T.headPending:T.headSyncError;
+}
 async function syncHeadaches(){
+  if(syncingHeads || busy) return;
+  syncingHeads=true;
   try{
     const response=await headRequest(`${HEAD_API_URL}?select=id,entry_date,entry_time,type&order=entry_date.asc`);
-    const remote=(await response.json()).map(normalizeHeadache);
-    // Import existing device-only records without overwriting any cloud date.
-    const local=headaches.filter(e=>isHeadache(e.type));
-    const missing=local.filter(e=>!remote.some(r=>r.date===e.date));
-    for(const item of missing){
+    const remote=(await response.json()).map(normalizeHeadache).filter(e=>isHeadache(e.type));
+    // V16.1 generated head_ IDs only for device-local/offline entries. Do not re-upload deleted cloud rows.
+    const pending=headaches.filter(isPendingHead);
+    for(const item of pending.filter(e=>!remote.some(r=>r.date===e.date))){
       try{
         await headRequest(HEAD_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({entry_date:item.date,entry_time:item.time,type:item.type})});
-        remote.push({...item});
-      }catch(err){console.warn("Lokaler Kopfschmerzeintrag noch nicht übertragen:",err);}
+      }catch(err){console.warn("Pending headache entry:",err);}
     }
     const latest=await headRequest(`${HEAD_API_URL}?select=id,entry_date,entry_time,type&order=entry_date.asc`);
-    const cloud=(await latest.json()).map(normalizeHeadache);
-    headaches=[...cloud,...missing.filter(e=>!cloud.some(r=>r.date===e.date))];
+    const cloud=(await latest.json()).map(normalizeHeadache).filter(e=>isHeadache(e.type));
+    headaches=[...cloud,...pending.filter(e=>!cloud.some(r=>r.date===e.date))];
+    headSyncFailed=false;
     saveHeadaches();render();
-  }catch(err){console.warn(err); /* Keep device-only headache records intact */}
+  }catch(err){console.warn(err);headSyncFailed=true;render();}
+  finally{syncingHeads=false;renderHeadStatus();}
 }
 const MIGRATION_KEY = "stuhlgang_v7_supabase_migrated";
 const SUPABASE_URL = "https://ygqwjigcgqgvwzzbuwmd.supabase.co";
@@ -461,9 +498,9 @@ let selected = isoDate(now);
 let busy = false;
 
 const rawLang = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
-const langCode = rawLang.toLowerCase().startsWith("ja") ? "ja"
-               : rawLang.toLowerCase().startsWith("de") ? "de"
-               : "en";
+const LANG_KEY="stuhlgang_language";
+const preferredLang=localStorage.getItem(LANG_KEY);
+let langCode = ["de","ja","en"].includes(preferredLang) ? preferredLang : rawLang.toLowerCase().startsWith("ja") ? "ja" : rawLang.toLowerCase().startsWith("de") ? "de" : "en";
 
 const I18N = {
   de: {
@@ -475,9 +512,9 @@ const I18N = {
     normal:"Normal",
     hard:"Hart / verstopft",
     diarrhea:"Durchfall",
-    medicine:"Medizin",
-    headRight:"Kopfweh rechts (Schläfe)",
-    headGeneral:"Kopfweh allgemein",
+    medicine:"Abführmittel", headMild:"Leichte Kopfschmerzen", previousMonth:"Vormonat", prevMonth:"Vorheriger Monat", nextMonth:"Nächster Monat", headTitle:"Kopfschmerzen", headGoal:"Oben = stark · Mitte = leicht · unten = kein Kopfweh eingetragen", headStrong:"Stark", headLight:"Leicht", headNone:"Kein Eintrag", sennaNote:"Yamamoto Kanpo – センナ顆粒S (Senna Granulat S). Eigene Angabe: 1 Beutel (1,5 g) je Einnahme.", eveNote:"Kopfschmerzmittel laut eigener Angabe: EVE, üblicherweise 2–3 Tabletten je Einnahme (genaue Variante nicht erfasst).", headPending:"Kopfschmerz lokal gespeichert. Die Übertragung steht noch aus. Bitte Internetverbindung und Supabase-Update prüfen.", headSyncError:"Kopfschmerz-Synchronisation nicht verfügbar. Lokale Daten werden angezeigt.",
+    headRight:"Starkes Kopfweh rechts (Schläfe)",
+    headGeneral:"Starkes Kopfweh allgemein",
     headacheExists:"Für diesen Tag ist bereits ein Kopfschmerz-Eintrag vorhanden. Bitte zuerst den vorhandenen Eintrag löschen.",
     hint:"Ein Tippen speichert Datum und Uhrzeit. Kopfschmerzen: maximal ein Eintrag pro Tag. Kein Stuhlgang-Eintrag bedeutet: kein Stuhlgang.",
     noEntry:"Kein Eintrag → kein Stuhlgang",
@@ -488,7 +525,7 @@ const I18N = {
     save:"Speichern",
     analysis:"Auswertung",
     last10:"Letzte 20 Tage",
-    personalTargets:"Persönliche Zielkurven",
+    personalTargets:"Persönliche Zielkurven (keine ärztlichen Grenzwerte)",
     stool:"Stuhlgang",
     stoolGoal:"Ziel: alle 1–3 Tage",
     medGoal:"Ziel: alle 3 Tage oder seltener",
@@ -511,9 +548,9 @@ const I18N = {
     normal:"Normal",
     hard:"Hard / constipated",
     diarrhea:"Diarrhea",
-    medicine:"Medicine",
-    headRight:"Headache right temple",
-    headGeneral:"General headache",
+    medicine:"Laxative", headMild:"Mild headache", previousMonth:"Previous month", prevMonth:"Previous month", nextMonth:"Next month", headTitle:"Headache", headGoal:"Top = strong · middle = mild · bottom = no headache recorded", headStrong:"Strong", headLight:"Mild", headNone:"No entry", sennaNote:"Yamamoto Kanpo – センナ顆粒S (Senna Granules S). Self-reported: 1 sachet (1.5 g) per use.", eveNote:"Self-reported headache medicine: EVE, usually 2–3 tablets per use (specific product not recorded).", headPending:"Headache saved on this device. Sync pending. Check your connection and Supabase update.", headSyncError:"Headache sync is unavailable. Showing local data.",
+    headRight:"Strong headache, right temple",
+    headGeneral:"Strong general headache",
     headacheExists:"A headache is already recorded for this day. Delete it before adding another.",
     hint:"A tap saves date and time. Headaches: one entry per day. No bowel entry means no bowel movement.",
     noEntry:"No entry → no bowel movement",
@@ -524,7 +561,7 @@ const I18N = {
     save:"Save",
     analysis:"Analysis",
     last10:"Last 20 days",
-    personalTargets:"Personal target curves",
+    personalTargets:"Personal targets (not medical thresholds)",
     stool:"Bowel movement",
     stoolGoal:"Target: every 1–3 days",
     medGoal:"Target: every 3 days or less often",
@@ -540,16 +577,16 @@ const I18N = {
   },
   ja: {
     locale:"ja-JP",
-    appTitle:"排便記録",
+    appTitle:"排便・服薬記録",
     today:"今日",
     weekdays:["月","火","水","木","金","土","日"],
     months:["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"],
     normal:"普通",
     hard:"硬い・便秘",
     diarrhea:"下痢",
-    medicine:"薬",
-    headRight:"右こめかみの頭痛",
-    headGeneral:"頭全体の痛み",
+    medicine:"便秘薬", headMild:"軽い頭痛", previousMonth:"前月", prevMonth:"前の月", nextMonth:"次の月", headTitle:"頭痛", headGoal:"上＝強い頭痛・中＝軽い頭痛・下＝頭痛の記録なし", headStrong:"強い頭痛", headLight:"軽い頭痛", headNone:"記録なし", sennaNote:"便秘薬：山本漢方 センナ顆粒S。本人申告：1回1包（1.5g）服用。", eveNote:"頭痛薬（本人申告）：イブ（EVE）を通常1回2～3錠服用（製品の種類は未確認）。", headPending:"頭痛を端末に保存しました。同期は未完了です。通信状況とSupabaseの更新を確認してください。", headSyncError:"頭痛の同期ができません。端末内の記録を表示しています。",
+    headRight:"強い頭痛（右こめかみ）",
+    headGeneral:"強い頭痛（頭全体）",
     headacheExists:"この日はすでに頭痛が記録されています。変更するには既存の記録を削除してください。",
     hint:"タップで日時を保存します。頭痛は1日1件まで。排便記録がない日は排便なしとみなします。",
     noEntry:"記録なし → 排便なし",
@@ -558,9 +595,9 @@ const I18N = {
     changeTimeTitle:"時間を変更",
     cancel:"キャンセル",
     save:"保存",
-    analysis:"分析",
+    analysis:"記録のグラフ",
     last10:"直近20日間",
-    personalTargets:"個人目標グラフ",
+    personalTargets:"個人目標のグラフ（医学的な基準値ではありません）",
     stool:"排便",
     stoolGoal:"目標：1〜3日に1回",
     medGoal:"目標：3日に1回以下",
@@ -576,20 +613,25 @@ const I18N = {
   }
 };
 
-const T = I18N[langCode];
-const monthNames = T.months;
-const labels = {
+let T = I18N[langCode];
+let monthNames = T.months;
+function localizedLabels(){return {
   normal: T.normal,
   hart: T.hard,
   durchfall: T.diarrhea,
   med: T.medicine,
   head_right: T.headRight,
-  head_general: T.headGeneral
-};
+  head_general: T.headGeneral,
+  head_mild: T.headMild
+};}
+let labels=localizedLabels();
 
 function applyLanguage(){
   document.documentElement.lang = langCode;
-  document.title = `${T.appTitle} V14`;
+  document.title = `${T.appTitle} V16.2`;
+  document.getElementById("prev").setAttribute("aria-label",T.prevMonth);
+  document.getElementById("next").setAttribute("aria-label",T.nextMonth);
+  for(const code of ["de","ja","en"]) document.getElementById("lang"+code.toUpperCase()).setAttribute("aria-pressed",String(code===langCode));
   document.getElementById("todayBtn").textContent = T.today;
   T.weekdays.forEach((w,i)=>{
     const el = document.getElementById(`wd${i}`);
@@ -598,25 +640,35 @@ function applyLanguage(){
   document.getElementById("btnNormal").textContent = `🟠 ${T.normal}`;
   document.getElementById("btnHard").textContent = `🔴 ${T.hard}`;
   document.getElementById("btnDiarrhea").textContent = `🟡 ${T.diarrhea}`;
-  document.getElementById("btnMedicine").textContent = `💊 ${T.medicine}`;
+  document.getElementById("medButtonLabel").textContent = T.medicine;
   document.getElementById("btnHeadRight").textContent = `🤕 ${T.headRight}`;
   document.getElementById("btnHeadGeneral").textContent = `🤕 ${T.headGeneral}`;
+  document.getElementById("btnHeadMild").textContent = `🤕 ${T.headMild}`;
   document.getElementById("hintText").textContent = T.hint;
   document.getElementById("analysisBtn").textContent = `📈 ${T.analysis}`;
   document.getElementById("analysisTitleText").textContent = T.last10;
   document.getElementById("analysisSubText").textContent = T.personalTargets;
   document.getElementById("stoolHeading").textContent = `🔵 ${T.stool}`;
   document.getElementById("stoolGoal").textContent = T.stoolGoal;
-  document.getElementById("medHeading").textContent = `🟡 ${T.medicine}`;
+  document.getElementById("medHeading").innerHTML = `<img class="sennaInline" src="./senna-symbol.png" alt="センナ"> ${T.medicine}`;
   document.getElementById("medGoal").textContent = T.medGoal;
-  document.getElementById("headHeading").textContent = langCode==="ja" ? "🧠 頭痛" : langCode==="en" ? "🧠 Headache" : "🧠 Kopfschmerzen";
-  document.getElementById("headGoal").textContent = langCode==="ja" ? "上 = 頭痛あり · 下 = 頭痛なし" : langCode==="en" ? "High = headache · Low = no headache" : "Oben = Kopfweh · unten = kein Kopfweh";
+  document.getElementById("headHeading").textContent = `🧠 ${T.headTitle}`;
+  document.getElementById("headGoal").textContent = T.headGoal;
+  document.getElementById("sennaNote").textContent=T.sennaNote;
+  document.getElementById("eveNote").textContent=T.eveNote;
+  renderHeadStatus();
   document.getElementById("chartNote").innerHTML = T.chartNote;
   document.getElementById("timeSheetTitle").textContent = T.changeTimeTitle;
   document.getElementById("timeCancel").textContent = T.cancel;
   document.getElementById("timeSave").textContent = T.save;
 }
 
+for(const code of ["de","ja","en"]){
+  document.getElementById("lang"+code.toUpperCase()).addEventListener("click",()=>{
+    langCode=code;localStorage.setItem(LANG_KEY,code);T=I18N[code];monthNames=T.months;labels=localizedLabels();
+    applyLanguage();render();
+  });
+}
 let editingEntry = null;
 const timeOverlay = document.getElementById("timeOverlay");
 const timeInput = document.getElementById("timeInput");
@@ -721,7 +773,7 @@ function closeTimeSheet(){
 document.getElementById("timeCancel").addEventListener("click", closeTimeSheet);
 
 document.getElementById("timeSave").addEventListener("click", async ()=>{
-  if(!editingEntry || !timeInput.value || busy) return;
+  if(!editingEntry || !timeInput.value || busy || syncingHeads || refreshInProgress) return;
   busy = true;
   const id = editingEntry.id;
   const newTime = timeInput.value;
@@ -773,7 +825,7 @@ function fmtTime(date){
 }
 
 function render(){
-  document.getElementById("monthTitle").textContent = `${monthNames[viewMonth]} ${viewYear}`;
+  document.getElementById("monthTitle").textContent = langCode==="ja" ? `${viewYear}年${monthNames[viewMonth]}` : `${monthNames[viewMonth]} ${viewYear}`;
   const grid = document.getElementById("grid");
   grid.innerHTML = "";
 
@@ -800,7 +852,7 @@ function render(){
     if(day < 1){
       const tag = document.createElement("div");
       tag.className = "month-tag";
-      tag.textContent = "Vormonat";
+      tag.textContent = T.previousMonth;
       cell.appendChild(tag);
     }
 
@@ -813,9 +865,10 @@ function render(){
         const line = document.createElement("div");
         line.className = "entry";
         if(isHeadache(e.type)){
-          line.textContent = `${e.type === "head_right" ? "🤕" : "🧠"} ${e.time}`;
+          line.innerHTML = `${headIcon(e.type)} ${e.time}`;
+          line.title=labels[e.type];
         } else if(e.type === "med"){
-          line.innerHTML = `<span class="pillIcon">💊</span>${e.time}`;
+          line.innerHTML = `<img class="sennaCalendar" src="./senna-symbol.png" alt="センナ">${e.time}`;
         } else {
           line.innerHTML = `<span class="dot ${e.type}"></span>${e.time}`;
         }
@@ -831,8 +884,12 @@ function render(){
   }
 
   renderSelectedPanel();
+  renderHeadStatus();
+  setDataControlsBusy(refreshInProgress);
+  if(document.getElementById("analysisPanel").classList.contains("open")) renderAnalysis();
 }
 
+function headIcon(type){return type==="head_mild"?'<span class="headMildIcon">🤕</span>':type==="head_right"?"🤕":"🧠";}
 function renderSelectedPanel(){
   const [y,m,d] = selected.split("-").map(Number);
   const dateObj = new Date(y,m-1,d);
@@ -853,8 +910,8 @@ function renderSelectedPanel(){
   dayEntries.forEach(e=>{
     const row = document.createElement("div");
     row.className = "dayitem";
-    const icon = isHeadache(e.type) ? (e.type === "head_right" ? "🤕" : "🧠") : e.type === "med"
-      ? `<span class="pillIcon">💊</span>`
+    const icon = isHeadache(e.type) ? headIcon(e.type) : e.type === "med"
+      ? `<img class="sennaInline" src="./senna-symbol.png" alt="センナ">`
       : `<span class="dot ${e.type}"></span>`;
     row.innerHTML = `
       <span>${icon}<strong>${e.time}</strong> · ${labels[e.type]}</span>
@@ -867,7 +924,7 @@ function renderSelectedPanel(){
       openTimeSheet(e);
     });
     row.querySelector(".delete").addEventListener("click", async ()=>{
-      if(busy) return;
+      if(busy || syncingHeads || refreshInProgress) return;
       busy = true;
       try{
         if(isHeadache(e.type)){
@@ -895,7 +952,7 @@ function renderSelectedPanel(){
 
 document.querySelectorAll(".action").forEach(btn=>{
   btn.addEventListener("click", async ()=>{
-    if(busy) return;
+    if(busy || syncingHeads || refreshInProgress) return;
     busy = true;
     const n = new Date();
     if(isHeadache(btn.dataset.type)){
@@ -905,7 +962,7 @@ document.querySelectorAll(".action").forEach(btn=>{
         const res=await headRequest(HEAD_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({entry_date:localItem.date,entry_time:localItem.time,type:localItem.type})});
         const rows=await res.json();
         headaches.push(rows[0]?normalizeHeadache(rows[0]):localItem);
-      }catch(err){console.warn(err);headaches.push(localItem);alert("Kopfweh lokal gespeichert. Cloud-Synchronisation derzeit nicht verfügbar. Bitte Supabase-Einrichtung prüfen.");}
+      }catch(err){console.warn(err);headaches.push(localItem);headSyncFailed=true;}
       saveHeadaches(); render(); busy=false; return;
     }
     const payload = {
@@ -1058,23 +1115,26 @@ function renderSingleChart(boxId, days, scoreFn, lineColor, mode){
   `;
 }
 
+function headacheScoreForDay(day){
+  return headaches.filter(e=>e.date===day.iso).reduce((max,e)=>Math.max(max,e.type==="head_mild"?1:isHeadache(e.type)?2:0),0);
+}
 function renderHeadacheChart(days){
-  const width=650,height=240,left=92,right=18,top=20,bottom=40;
+  const box=document.getElementById("headChartBox");
+  const width=Math.max(260,Math.min(650,box.clientWidth||650)), height=width<450?200:240;
+  const small=width<450,left=small?94:130,right=16,top=20,bottom=38;
   const x=i=>left+i*((width-left-right)/(days.length-1));
-  const y=present=>present?top+42:height-bottom-28;
-  const values=days.map(d=>headaches.some(e=>e.date===d.iso && isHeadache(e.type)));
+  const y=level=>height-bottom-20-level*((height-bottom-20-(top+20))/2);
+  const values=days.map(headacheScoreForDay);
   const pts=values.map((v,i)=>`${x(i)},${y(v)}`).join(" ");
-  const labels=days.map((d,i)=>(i%2===0||i===days.length-1)?`<text x="${x(i)}" y="${height-11}" text-anchor="middle" font-size="11" fill="#8e8e93">${d.date.toLocaleDateString(T.locale,{day:"numeric",month:"numeric"})}</text>`:"").join("");
-  const high=langCode==="ja"?"頭痛あり":langCode==="en"?"Headache":"Kopfweh";
-  const low=langCode==="ja"?"なし":langCode==="en"?"None":"Kein Kopfweh";
-  document.getElementById("headChartBox").innerHTML=`<svg width="100%" viewBox="0 0 ${width} ${height}" style="display:block;max-width:100%;">
-    <rect x="${left}" y="${top+12}" width="${width-left-right}" height="70" rx="8" fill="#af52de" opacity=".10"/>
-    <rect x="${left}" y="${height-bottom-60}" width="${width-left-right}" height="76" rx="8" fill="#34c759" opacity=".10"/>
-    <text x="4" y="${y(true)+6}" font-size="16" font-weight="800" fill="#8e44ad">${high}</text>
-    <text x="4" y="${y(false)+6}" font-size="14" font-weight="800" fill="#248a3d">${low}</text>
-    <polyline points="${pts}" fill="none" stroke="#af52de" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-    ${values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="#af52de"/>`).join("")}
-    ${labels}</svg>`;
+  const tick=small?5:2;
+  const dates=days.map((d,i)=>((i%tick===0 && i<days.length-2)||i===days.length-1)?`<text x="${x(i)}" y="${height-10}" text-anchor="${i===days.length-1?"end":"middle"}" font-size="${small?10:12}" fill="#666">${d.date.toLocaleDateString(T.locale,{day:"numeric",month:"numeric"})}</text>`:"").join("");
+  const band=small?32:40;
+  const levels=[{label:T.headStrong,value:2,color:"#8e44ad",fill:"#af52de"},{label:T.headLight,value:1,color:"#926302",fill:"#ffd60a"},{label:T.headNone,value:0,color:"#248a3d",fill:"#34c759"}];
+  box.innerHTML=`<svg role="img" aria-label="${T.headGoal}" width="100%" viewBox="0 0 ${width} ${height}" style="display:block;max-width:650px;">
+    ${levels.map(l=>`<rect x="${left}" y="${y(l.value)-band/2}" width="${width-left-right}" height="${band}" rx="7" fill="${l.fill}" opacity=".14"/><text x="2" y="${y(l.value)+4}" font-size="${small?11:15}" font-weight="800" fill="${l.color}">${l.label}</text>`).join("")}
+    <polyline points="${pts}" fill="none" stroke="#af52de" stroke-width="${small?2.5:4}" stroke-linejoin="round" stroke-linecap="round"/>
+    ${values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${small?2.5:4.5}" fill="#af52de"><title>${days[i].date.toLocaleDateString(T.locale)}: ${levels.find(l=>l.value===v).label}</title></circle>`).join("")}
+    ${dates}</svg>`;
 }
 function renderAnalysis(){
   const days = lastTwentyDays();
@@ -1086,16 +1146,28 @@ document.getElementById("analysisBtn").addEventListener("click",()=>{
   const panel=document.getElementById("analysisPanel");
   const opening=!panel.classList.contains("open");
   panel.classList.toggle("open");
-  if(opening){renderAnalysis();syncHeadaches().then(()=>renderAnalysis());}
+  if(opening){renderAnalysis();refreshRecords();}
 });
 
+let refreshInProgress=false;
+function setDataControlsBusy(disabled){
+  document.querySelectorAll(".action, .changeTime, .delete, #timeSave").forEach(el=>el.disabled=disabled);
+}
+
+async function refreshRecords(){
+  if(refreshInProgress || busy || syncingHeads)return;
+  refreshInProgress=true;setDataControlsBusy(true);
+  try{await loadEntries();await syncHeadaches();}finally{refreshInProgress=false;setDataControlsBusy(false);}
+}
+window.addEventListener("online",refreshRecords);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshRecords();});
+window.addEventListener("resize",()=>{if(document.getElementById("analysisPanel").classList.contains("open"))renderAnalysis();});
 loadHeadaches();
 (async function start(){
   applyLanguage();
   render();
   await migrateLocalEntriesOnce();
-  await loadEntries();
-  await syncHeadaches();
+  await refreshRecords();
 })();
 </script>
 
